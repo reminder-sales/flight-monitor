@@ -1,0 +1,43 @@
+# ✈️ 機票監控設定
+# 直接在 GitHub 網頁上編輯這個檔案、按 Commit，下一次執行就會套用。
+
+currency: TWD        # 價格幣別
+adults: 1            # 成人人數
+seat: economy        # economy / premium-economy / business / first
+max_stops: 1         # 最多轉機次數（0 = 只看直飛；刪掉這行 = 不限）
+
+# 出發 / 回來的機場。會自動組合出：
+#   台北去台北回、高雄去高雄回、台北去高雄回、高雄去台北回
+origins: [TPE, KHH]
+
+# 想去的地方（機場三碼代號）。
+# target_price 可省略：有填的話，價格低於這個數字也會通知（不用等統計資料累積）。
+destinations:
+  - name: 東京
+    airport: NRT
+  - name: 大阪
+    airport: KIX
+  - name: 首爾
+    airport: ICN
+    # target_price: 6000
+
+# 要查哪些日期
+dates:
+  min_days_ahead: 14     # 從幾天後開始查
+  months_ahead: 12       # 一路查到幾個月後（整年度）
+  step_days: 7           # 每隔幾天取一個出發日
+  stay_days: [5]         # 玩幾天（可以填多個，例如 [4, 7]）
+
+# 通知規則（貼文的做法）：
+#   價格 < 該路線一年來的平均價 − 2 個標準差 → 通知你趕快訂
+alert:
+  sd_multiplier: 2       # 幾個標準差
+  history_days: 365      # 用多久的歷史算平均
+  min_samples: 30        # 至少累積幾筆價格才開始用統計判斷（避免剛開始亂叫）
+  renotify_drop_pct: 3   # 同一班已通知過，要再便宜幾 % 才再通知一次
+  renotify_after_days: 7 # 或隔幾天後還是這麼便宜，再提醒一次
+
+# 每次執行最多查幾筆（太多會被 Google 擋）。
+# 沒查到的日期下一次執行會接著查，幾天內就會全部輪過一遍。
+max_queries_per_run: 60
+seconds_between_queries: 3
