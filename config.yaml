@@ -6,6 +6,11 @@ adults: 1            # 成人人數
 seat: economy        # economy / premium-economy / business / first
 max_stops: 1         # 預設最多轉機次數（0 = 只看直飛；刪掉這行 = 不限）
 
+# 行李：票價會加上這些行李的預估費用（廉航不含行李的票價才不會看起來特別便宜）
+# Google Flights 只能算「件數」，每件的重量上限依各航空公司規定（多數是 20～23 公斤）
+checked_bags: 1      # 托運行李件數（0～2）
+carry_on_bags: 1     # 手提行李件數（0～1）
+
 # 預設出發／回來的機場：桃園。
 # 會自動組合「去程機場 × 回程機場」，例如 origins: [TPE, TSA] 會查
 #   桃園來回、松山來回、桃園去松山回、松山去桃園回

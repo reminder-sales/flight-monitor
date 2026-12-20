@@ -117,6 +117,8 @@ def make_query(cfg: dict, p: dict, depart: str, ret: str):
         currency=cfg.get("currency", "TWD"),
         language="zh-TW",
         max_stops=p["max_stops"],
+        checked_bags=cfg.get("checked_bags", 0),
+        carry_on_bags=cfg.get("carry_on_bags", 0),
     )
 
 
@@ -352,6 +354,9 @@ def run(fake: bool = False) -> int:
         except Exception as e:
             errors += 1
             print(f"  ✗ {label}：{type(e).__name__}: {str(e)[:120]}")
+            if ok == 0 and errors >= 5:
+                print("  前 5 筆全部失敗，這次先停止。")
+                break
             continue
         ok += 1
         if res is None:
