@@ -1,12 +1,12 @@
 {
- "cursor": 60,
+ "cursor": 120,
  "alerted": {},
  "alerts": [],
  "last_run": {
-  "at": "2026-12-20T18:51:24+08:00",
+  "at": "2026-12-20T18:57:52+08:00",
   "queried": 60,
   "ok": 0,
-  "errors": 60,
+  "errors": 5,
   "alerts": 0
  }
 }
