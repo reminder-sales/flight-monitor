@@ -3,7 +3,8 @@
 每天自動查兩次 Google Flights，價格低於「該路線一年來的平均價 − 2 個標準差」就推播到 iPhone。
 
 - **不用 AI、不花 Token**：程式寫好之後，由 GitHub Actions 免費定時執行。
-- **台北 / 高雄所有進出組合**：台北來回、高雄來回、台北去高雄回、高雄去台北回，每一種都是一個獨立的監控點。
+- **台北出發**：預設從桃園出發；松山有飛的航點（羽田、金浦）連松山一起查，包含桃園去松山回等組合，每一種都是獨立的監控點。
+- **日韓＋歐洲**：歐洲線可轉機，經香港、曼谷、越南等地轉機的航班都會算進去。
 - **整年度的價格日曆**：從 14 天後到 12 個月後，每 7 天取一個出發日。
 - **網頁**：在 GitHub Pages 看每條路線的價格走勢、平均和門檻。
 
@@ -60,18 +61,21 @@ repo 頁面 → **Settings** → **Pages** → Source 選 **Deploy from a branch
 直接在 GitHub 網頁上編輯 `config.yaml` → Commit，下一次執行就會套用：
 
 ```yaml
-origins: [TPE, KHH]          # 出發／回來的機場
+origins: [TPE]               # 預設出發／回來的機場
 destinations:
-  - name: 東京
-    airport: NRT
-  - name: 斯里蘭卡
-    airport: CMB
-    target_price: 15000      # 選填：低於這個價格也通知
+  - name: 東京羽田
+    airport: HND
+    origins: [TPE, TSA]      # 這個目的地桃園、松山都查
+  - name: 維也納
+    airport: VIE
+    max_stops: 2             # 可以轉 2 次機
+    stay_days: [10]          # 玩 10 天
+    target_price: 30000      # 選填：低於這個價格也通知
 ```
 
-常用機場代號：桃園 TPE、松山 TSA、高雄 KHH、台中 RMQ｜東京 NRT / HND、大阪 KIX、福岡 FUK、沖繩 OKA、首爾 ICN、釜山 PUS、曼谷 BKK、峇里島 DPS、可倫坡 CMB、烏蘭巴托 UBN、阿拉木圖 ALA、塔什干 TAS。
+常用機場代號：桃園 TPE、松山 TSA｜東京 NRT / HND、大阪 KIX、名古屋 NGO、福岡 FUK、札幌 CTS、沖繩 OKA、首爾 ICN / GMP、釜山 PUS｜倫敦 LHR、巴黎 CDG、法蘭克福 FRA、慕尼黑 MUC、阿姆斯特丹 AMS、維也納 VIE、布拉格 PRG、羅馬 FCO、米蘭 MXP、蘇黎世 ZRH、伊斯坦堡 IST。
 
-> 路線越多，每條路線輪完一遍要越久。目前每次查 60 筆、每天 2 次。3 個目的地 × 4 種組合 × 51 個出發日 ≈ 612 筆，大約 5 天輪完一遍。
+> 路線越多，每條路線輪完一遍要越久。目前 10 個監控點 × 51 個出發日 = 510 筆，每次查 60 筆、每天 2 次，大約 4～5 天輪完一遍。
 
 ## 常見問題
 

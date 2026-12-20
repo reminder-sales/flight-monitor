@@ -4,29 +4,50 @@
 currency: TWD        # 價格幣別
 adults: 1            # 成人人數
 seat: economy        # economy / premium-economy / business / first
-max_stops: 1         # 最多轉機次數（0 = 只看直飛；刪掉這行 = 不限）
+max_stops: 1         # 預設最多轉機次數（0 = 只看直飛；刪掉這行 = 不限）
 
-# 出發 / 回來的機場。會自動組合出：
-#   台北去台北回、高雄去高雄回、台北去高雄回、高雄去台北回
-origins: [TPE, KHH]
+# 預設出發／回來的機場：桃園。
+# 會自動組合「去程機場 × 回程機場」，例如 origins: [TPE, TSA] 會查
+#   桃園來回、松山來回、桃園去松山回、松山去桃園回
+origins: [TPE]
 
-# 想去的地方（機場三碼代號）。
-# target_price 可省略：有填的話，價格低於這個數字也會通知（不用等統計資料累積）。
+# 想去的地方（機場三碼代號）。每個目的地可以另外設定：
+#   origins     這個目的地要從哪些機場出發（松山只飛羽田、金浦等少數航點）
+#   max_stops   最多轉機次數
+#   stay_days   玩幾天
+#   target_price 低於這個價格也通知（選填，不用等統計資料累積）
+# 轉機地點不設限：經香港、澳門、曼谷、越南、中國等地轉機的航班都會算進去。
 destinations:
-  - name: 東京
+  # ---- 日本、韓國 ----
+  - name: 東京羽田
+    airport: HND
+    origins: [TPE, TSA]  # 松山有飛羽田，兩個都查
+  - name: 東京成田
     airport: NRT
   - name: 大阪
     airport: KIX
-  - name: 首爾
+  - name: 首爾仁川
     airport: ICN
-    # target_price: 6000
+  - name: 首爾金浦
+    airport: GMP
+    origins: [TSA]       # 金浦只有松山飛
+
+  # ---- 歐洲（可轉機） ----
+  - name: 倫敦
+    airport: LHR
+    max_stops: 2
+    stay_days: [10]
+  - name: 巴黎
+    airport: CDG
+    max_stops: 2
+    stay_days: [10]
 
 # 要查哪些日期
 dates:
   min_days_ahead: 14     # 從幾天後開始查
   months_ahead: 12       # 一路查到幾個月後（整年度）
   step_days: 7           # 每隔幾天取一個出發日
-  stay_days: [5]         # 玩幾天（可以填多個，例如 [4, 7]）
+  stay_days: [5]         # 預設玩幾天（可以填多個，例如 [4, 7]）
 
 # 通知規則（貼文的做法）：
 #   價格 < 該路線一年來的平均價 − 2 個標準差 → 通知你趕快訂

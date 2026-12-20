@@ -49,9 +49,12 @@ def load_config() -> dict:
 def build_points(cfg: dict) -> list[dict]:
     """每一種「去程機場 × 目的地 × 回程機場」組合就是一個監控點。"""
     points = []
-    origins = [o.upper() for o in cfg["origins"]]
     for d in cfg["destinations"]:
         dest = d["airport"].upper()
+        # 每個目的地可以有自己的出發機場、轉機次數、天數；沒寫就用全域設定
+        origins = [o.upper() for o in d.get("origins", cfg["origins"])]
+        max_stops = d["max_stops"] if "max_stops" in d else cfg.get("max_stops")
+        stay_days = d.get("stay_days", cfg["dates"].get("stay_days", [5]))
         for out_from in origins:
             for back_to in origins:
                 points.append({
@@ -62,6 +65,8 @@ def build_points(cfg: dict) -> list[dict]:
                     "back_to": back_to,
                     "trip": "round-trip" if out_from == back_to else "multi-city",
                     "target_price": d.get("target_price"),
+                    "max_stops": max_stops,
+                    "stay_days": stay_days,
                 })
     return points
 
@@ -78,9 +83,9 @@ def build_tasks(cfg: dict, points: list[dict], today: dt.date) -> list[tuple]:
         d += step
     tasks = []
     for depart in departs:
-        for stay in dc.get("stay_days", [5]):
-            ret = depart + dt.timedelta(days=stay)
-            for p in points:
+        for p in points:
+            for stay in p["stay_days"]:
+                ret = depart + dt.timedelta(days=stay)
                 tasks.append((p, depart.isoformat(), ret.isoformat()))
     return tasks
 
@@ -111,7 +116,7 @@ def make_query(cfg: dict, p: dict, depart: str, ret: str):
         passengers=Passengers(adults=cfg.get("adults", 1)),
         currency=cfg.get("currency", "TWD"),
         language="zh-TW",
-        max_stops=cfg.get("max_stops"),
+        max_stops=p["max_stops"],
     )
 
 
