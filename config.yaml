@@ -12,13 +12,13 @@ max_stops: 1         # 預設最多轉機次數（0 = 只看直飛；刪掉這�
 origins: [TPE]
 
 # 想去的地方（機場三碼代號）。每個目的地可以另外設定：
-#   origins     這個目的地要從哪些機場出發（松山只飛羽田、金浦等少數航點）
+#   origins     這個目的地要從哪些機場出發（松山的國際線很少，例如羽田）
 #   max_stops   最多轉機次數
 #   stay_days   玩幾天
 #   target_price 低於這個價格也通知（選填，不用等統計資料累積）
 # 轉機地點不設限：經香港、澳門、曼谷、越南、中國等地轉機的航班都會算進去。
 destinations:
-  # ---- 日本、韓國 ----
+  # ---- 日本 ----
   - name: 東京羽田
     airport: HND
     origins: [TPE, TSA]  # 松山有飛羽田，兩個都查
@@ -26,11 +26,6 @@ destinations:
     airport: NRT
   - name: 大阪
     airport: KIX
-  - name: 首爾仁川
-    airport: ICN
-  - name: 首爾金浦
-    airport: GMP
-    origins: [TSA]       # 金浦只有松山飛
 
   # ---- 歐洲（可轉機） ----
   - name: 倫敦
