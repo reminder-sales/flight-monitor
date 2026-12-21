@@ -97,6 +97,9 @@ def load_config() -> dict:
     with open(ROOT / "config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     MARKER = str(cfg.get("aviasales_marker") or "").strip()
+    n = cfg.get("ntfy") or {}
+    NTFY["server"] = str(n.get("server") or "https://ntfy.sh").rstrip("/")
+    NTFY["topic"] = str(n.get("topic") or "").strip()
     return cfg
 
 
@@ -234,6 +237,7 @@ def fake_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
 
 
 MARKER = ""  # Travelpayouts 推薦碼，由 config.yaml 的 aviasales_marker 設定
+NTFY = {"server": "https://ntfy.sh", "topic": ""}  # 公開訂閱頻道，由 config.yaml 的 ntfy 設定
 
 
 def aviasales_url(p: dict, depart: str, ret: str, link: str = "") -> str:
@@ -328,7 +332,8 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
     sent = []
     server, bark_key = parse_bark(os.environ.get("BARK_KEY", ""))
     if bark_key:
-        payload = {"device_key": bark_key, "title": title, "body": body,
+        bark_body = body + ("\n※ 長按通知可複製 Aviasales 連結（英文介面）" if copy else "")
+        payload = {"device_key": bark_key, "title": title, "body": bark_body,
                    "group": "機票監控", "level": "timeSensitive", "sound": "minuet"}
         if url:
             payload["url"] = url
@@ -346,6 +351,29 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
             print(f"  ⚠️ Bark 發送失敗：HTTP {e.code} {detail}")
         except Exception as e:
             print(f"  ⚠️ Bark 發送失敗：{e}")
+
+    if NTFY["topic"]:
+        msg = {"topic": NTFY["topic"], "title": title, "message": body,
+               "tags": ["airplane"], "priority": 4}
+        actions = []
+        if url:
+            msg["click"] = url
+            actions.append({"action": "view", "label": "Google Flights", "url": url, "clear": False})
+        if copy:
+            actions.append({"action": "view", "label": "Aviasales（英文介面）", "url": copy, "clear": False})
+        if actions:
+            msg["actions"] = actions
+        try:
+            req = urllib.request.Request(
+                NTFY["server"] + "/", data=json.dumps(msg, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "application/json; charset=utf-8"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                r.read()
+            sent.append("ntfy")
+        except urllib.error.HTTPError as e:
+            print(f"  ⚠️ ntfy 發送失敗：HTTP {e.code} {e.read().decode('utf-8', 'replace')[:200]}")
+        except Exception as e:
+            print(f"  ⚠️ ntfy 發送失敗：{e}")
 
     user = os.environ.get("SMTP_USER", "").strip()
     password = os.environ.get("SMTP_PASSWORD", "").strip()
@@ -365,8 +393,8 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
         except Exception as e:
             print(f"  ⚠️ Email 發送失敗：{e}")
 
-    if not bark_key and not (user and password):
-        print("  （沒有設定 BARK_KEY 或 SMTP，只印在這裡）")
+    if not bark_key and not NTFY["topic"] and not (user and password):
+        print("  （沒有設定任何通知管道，只印在這裡）")
     return sent
 
 
@@ -431,6 +459,7 @@ def build_summary(cfg, points, history, state, now) -> dict:
         "min_samples": acfg.get("min_samples", 30),
         "points": out,
         "alerts": state.get("alerts", [])[-30:][::-1],
+        "ntfy": NTFY if NTFY["topic"] else None,
     }
 
 
@@ -530,7 +559,6 @@ def run(fake: bool = False) -> int:
             lines.append(f"較上次 {row['price'] - a['prev']:+,}")
         lines += a["reasons"]
         lines.append("※ 票價不含托運行李，點開到 Google Flights 可加行李確認")
-        lines.append("※ 長按通知可複製 Aviasales 連結（英文介面）")
         url = google_flights_url(p, row["depart"], row["return"])
         avia = aviasales_url(p, row["depart"], row["return"], row.get("link", ""))
         sent = notify(title, "\n".join(lines), url, avia)
@@ -584,6 +612,7 @@ def main() -> int:
     ap.add_argument("--fake", action="store_true", help="用假價格測試（不連網）")
     args = ap.parse_args()
     if args.test_notify:
+        load_config()  # 讀取 ntfy 等通知設定
         sent = notify("✈️ 機票監控測試", "收到這則通知，代表設定成功了！",
                       "https://www.google.com/travel/flights")
         print("已發送：" + (", ".join(sent) or "沒有任何管道"))

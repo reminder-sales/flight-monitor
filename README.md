@@ -43,6 +43,11 @@ repo 頁面 → **Settings** → **Secrets and variables** → **Actions** → *
 3. 把 Key 存成 Secret `BARK_KEY`。
 4. **Actions** → **機票監控** → **Run workflow** → 勾選「只發一則測試通知」→ **Run workflow**。收到「機票監控測試」就成功了。
 
+## 讓別人也收到通知（ntfy 公開訂閱）
+
+`config.yaml` 的 `ntfy.topic` 是公開訂閱頻道。任何人裝 **ntfy** App（iPhone／Android），按「＋」輸入頻道名稱訂閱，就會收到同樣的特價通知，網頁上也有訂閱說明。
+頻道名稱知道的人都能訂閱；想讓舊訂閱者停止收到，就把名稱改掉。不想用就改成 `""`。
+
 ## 開啟網頁
 
 repo 頁面 → **Settings** → **Pages** → Source 選 **Deploy from a branch**，Branch 選 **main**、資料夾 **/ (root)** → **Save**。
