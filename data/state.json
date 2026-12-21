@@ -1,0 +1,12 @@
+{
+ "cursor": 0,
+ "alerted": {},
+ "alerts": [],
+ "last_run": {
+  "at": "2026-12-21T21:14:03+08:00",
+  "queried": 52,
+  "ok": 52,
+  "errors": 0,
+  "alerts": 0
+ }
+}
