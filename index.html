@@ -121,7 +121,7 @@ function render() {
     <div class="alert">
       <div><b>${esc(a.name)}</b> <span class="sub">${esc(a.point.replaceAll("-", " → "))}</span><br>
         <span class="sub">出發 ${a.depart}・回程 ${a.return}・${esc(a.airlines)}・通知於 ${a.at.slice(5, 16).replace("T", " ")}</span></div>
-      <div class="num" style="text-align:right"><b>${fmt(a.price)}</b><br><a href="${esc(a.url)}" target="_blank" rel="noopener">看航班</a></div>
+      <div class="num" style="text-align:right"><b>${fmt(a.price)}</b><br><a href="${esc(a.url)}" target="_blank" rel="noopener">Google Flights</a>${a.aviasales ? `<br><a href="${esc(a.aviasales)}" target="_blank" rel="noopener">Aviasales</a><br><span class="sub">（英文介面）</span>` : ""}</div>
     </div>`).join("") : '<div class="empty">還沒有特價。價格夠低時會推播到你的手機。</div>';
 
   const byDest = {};
@@ -160,6 +160,7 @@ function renderDetail(box, p) {
     <div class="chart"></div>
     <div class="links">
       ${p.best ? `<a href="${esc(p.best.url)}" target="_blank" rel="noopener">在 Google Flights 看最低價那天 ↗</a>` : ""}
+      ${p.best?.aviasales ? `<a href="${esc(p.best.aviasales)}" target="_blank" rel="noopener">在 Aviasales 看 ↗</a><span class="sub">（英文介面）</span>` : ""}
       <span class="sub">共 ${p.n} 筆價格・標準差 ${fmt(p.sd)}</span>
     </div>
     <details><summary>表格檢視</summary><div class="tbl"></div></details>`;

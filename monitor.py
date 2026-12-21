@@ -195,6 +195,14 @@ def fake_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
     return rows
 
 
+def aviasales_url(p: dict, depart: str, ret: str, link: str = "") -> str:
+    """Aviasales 連結（英文介面）。有 API 給的連結就用（會帶到找到這個價格的那筆搜尋）。"""
+    if link:
+        return link
+    d, r = dt.date.fromisoformat(depart), dt.date.fromisoformat(ret)
+    return f"https://www.aviasales.com/search/{p['origin']}{d:%d%m}{p['dest']}{r:%d%m}1"
+
+
 def google_flights_url(p: dict, depart: str, ret: str) -> str:
     """Google Flights 連結：可以在那裡加行李、確認實際價格。"""
     q = f"Flights from {p['origin']} to {p['dest']} on {depart} through {ret}"
@@ -256,7 +264,7 @@ def threshold(stats: dict, k: float) -> float | None:
 
 # ---------------------------------------------------------------- 通知
 
-def notify(title: str, body: str, url: str | None = None) -> list[str]:
+def notify(title: str, body: str, url: str | None = None, copy: str | None = None) -> list[str]:
     """依照有設定的 Secrets 發送。回傳成功的管道。"""
     sent = []
     bark_key = os.environ.get("BARK_KEY", "").strip()
@@ -269,6 +277,8 @@ def notify(title: str, body: str, url: str | None = None) -> list[str]:
                    "group": "機票監控", "level": "timeSensitive", "sound": "minuet"}
         if url:
             payload["url"] = url
+        if copy:
+            payload["copy"] = copy  # 長按通知 → 複製
         try:
             req = urllib.request.Request(
                 f"{server}/push", data=json.dumps(payload).encode(),
@@ -286,7 +296,8 @@ def notify(title: str, body: str, url: str | None = None) -> list[str]:
         msg["Subject"] = title
         msg["From"] = user
         msg["To"] = os.environ.get("MAIL_TO", "").strip() or user
-        msg.set_content(body + (f"\n\n查看航班：{url}" if url else ""))
+        msg.set_content(body + (f"\n\nGoogle Flights：{url}" if url else "")
+                        + (f"\n\nAviasales（英文介面）：{copy}" if copy else ""))
         try:
             host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
             with smtplib.SMTP_SSL(host, 465, timeout=20) as s:
@@ -348,7 +359,8 @@ def build_summary(cfg, points, history, state, now) -> dict:
             "sd": round(st["sd"]) if st["sd"] is not None else None,
             "threshold": round(th) if th is not None else None,
             "ready": st["n"] >= acfg.get("min_samples", 30),
-            "best": best and {**best, "url": google_flights_url(p, best["depart"], best["return"])},
+            "best": best and {**best, "url": google_flights_url(p, best["depart"], best["return"]),
+                              "aviasales": aviasales_url(p, best["depart"], best["return"])},
             "calendar": [{"depart": r["depart"], "return": r["return"], "price": r["price"],
                           "airlines": r["airlines"], "stops": r["stops"],
                           "checked_at": r["checked_at"]} for r in calendar],
@@ -459,14 +471,16 @@ def run(fake: bool = False) -> int:
             lines.append(f"較上次 {row['price'] - a['prev']:+,}")
         lines += a["reasons"]
         lines.append("※ 票價不含托運行李，點開到 Google Flights 可加行李確認")
+        lines.append("※ 長按通知可複製 Aviasales 連結（英文介面）")
         url = google_flights_url(p, row["depart"], row["return"])
-        sent = notify(title, "\n".join(lines), url)
+        avia = aviasales_url(p, row["depart"], row["return"], row.get("link", ""))
+        sent = notify(title, "\n".join(lines), url, avia)
         print(f"🔔 {title} → {', '.join(sent) or '未發送'}")
         state["alerted"][a["key"]] = {"price": row["price"], "at": now.isoformat()}
         state.setdefault("alerts", []).append({
             "at": now.isoformat(), "point": p["id"], "name": p["name"],
             "depart": row["depart"], "return": row["return"], "price": row["price"],
-            "airlines": row["airlines"], "url": url,
+            "airlines": row["airlines"], "url": url, "aviasales": avia,
         })
 
     # 清掉已經出發的通知紀錄
