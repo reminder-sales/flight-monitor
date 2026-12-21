@@ -45,14 +45,48 @@ CSV_FIELDS = [
 ]
 
 AIRLINES = {
-    "BR": "長榮", "CI": "華航", "JX": "星宇", "IT": "台灣虎航", "AE": "華信", "B7": "立榮",
-    "JL": "日航", "NH": "全日空", "MM": "樂桃", "GK": "捷星日本", "TR": "酷航", "7C": "濟州",
-    "CX": "國泰", "UO": "香港快運", "HX": "香港航空", "NX": "澳門航空", "TG": "泰航",
-    "VN": "越南航空", "VJ": "越捷", "SQ": "新加坡航空", "MH": "馬航", "CZ": "南航",
-    "MU": "東航", "CA": "國航", "EK": "阿聯酋", "QR": "卡達", "EY": "阿提哈德",
-    "TK": "土耳其航空", "KL": "荷航", "AF": "法航", "BA": "英航", "LH": "漢莎",
-    "LX": "瑞士航空", "OS": "奧地利航空", "AY": "芬航", "TP": "葡航", "KE": "大韓", "OZ": "韓亞",
+    # 台灣
+    "BR": "長榮航空", "CI": "中華航空", "JX": "星宇航空", "IT": "台灣虎航", "AE": "華信航空", "B7": "立榮航空",
+    # 日本
+    "JL": "日本航空", "NH": "全日空", "MM": "樂桃航空", "GK": "捷星日本", "IJ": "春秋航空日本",
+    "BC": "天馬航空", "HD": "AIRDO", "6J": "Solaseed", "NU": "日本越洋航空", "ZG": "ZIPAIR",
+    # 韓國
+    "KE": "大韓航空", "OZ": "韓亞航空", "7C": "濟州航空", "TW": "德威航空", "LJ": "真航空",
+    "ZE": "易斯達航空", "BX": "釜山航空", "RS": "首爾航空",
+    # 港澳、中國
+    "CX": "國泰航空", "UO": "香港快運", "HX": "香港航空", "HB": "大灣區航空", "NX": "澳門航空",
+    "CA": "中國國際航空", "MU": "東方航空", "CZ": "南方航空", "FM": "上海航空", "ZH": "深圳航空",
+    "HU": "海南航空", "MF": "廈門航空", "3U": "四川航空", "9C": "春秋航空", "SC": "山東航空",
+    "HO": "吉祥航空", "GS": "天津航空", "KN": "中國聯合航空",
+    # 東南亞
+    "SQ": "新加坡航空", "TR": "酷航", "3K": "捷星亞洲", "TG": "泰國航空", "FD": "泰國亞航",
+    "SL": "泰獅航", "VZ": "泰越捷", "WE": "泰國微笑航空", "VN": "越南航空", "VJ": "越捷航空",
+    "QH": "越竹航空", "MH": "馬來西亞航空", "AK": "亞洲航空", "D7": "亞航長途", "OD": "峇迪航空",
+    "PR": "菲律賓航空", "5J": "宿霧太平洋", "Z2": "菲律賓亞航", "GA": "印尼鷹航", "QZ": "印尼亞航",
+    "BI": "汶萊航空",
+    # 中東、南亞
+    "EK": "阿聯酋航空", "QR": "卡達航空", "EY": "阿提哈德航空", "TK": "土耳其航空", "PC": "飛馬航空",
+    "AI": "印度航空", "6E": "IndiGo", "UL": "斯里蘭卡航空", "SV": "沙烏地航空", "GF": "海灣航空",
+    "WY": "阿曼航空", "FZ": "杜拜航空", "KU": "科威特航空",
+    # 歐洲
+    "KL": "荷蘭皇家航空", "AF": "法國航空", "BA": "英國航空", "LH": "漢莎航空", "LX": "瑞士航空",
+    "OS": "奧地利航空", "SN": "布魯塞爾航空", "AY": "芬蘭航空", "SK": "北歐航空", "TP": "葡萄牙航空",
+    "IB": "西班牙國家航空", "AZ": "義大利航空 ITA", "LO": "波蘭航空", "EI": "愛爾蘭航空",
+    "VS": "維珍航空", "U2": "易捷航空", "FR": "瑞安航空", "W6": "威茲航空", "VY": "伏林航空",
+    "EW": "歐洲之翼", "DY": "挪威航空", "A3": "愛琴海航空", "OK": "捷克航空", "LG": "盧森堡航空",
+    "SU": "俄羅斯航空",
+    # 美洲、大洋洲
+    "AA": "美國航空", "DL": "達美航空", "UA": "聯合航空", "AC": "加拿大航空", "AS": "阿拉斯加航空",
+    "QF": "澳洲航空", "JQ": "捷星航空", "NZ": "紐西蘭航空", "VA": "維珍澳洲",
 }
+
+
+def airline_name(code: str) -> str:
+    """航空公司代碼 → 「名稱（代碼）」，查不到就只顯示代碼。"""
+    code = (code or "").strip()
+    if not code:
+        return ""
+    return f"{AIRLINES[code]}（{code}）" if code in AIRLINES else code
 
 
 # ---------------------------------------------------------------- 設定與任務
@@ -171,7 +205,7 @@ def fetch_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
         code = t.get("airline") or ""
         best[depart] = {
             "depart": depart, "return": ret, "price": int(round(t["price"])),
-            "airlines": AIRLINES.get(code, code), "stops": stops,
+            "airlines": airline_name(code), "stops": stops,
             "airports": f"{t.get('origin_airport') or t.get('origin', '')}-{t.get('destination_airport') or t.get('destination', '')}",
             "link": "https://www.aviasales.com" + t["link"] if t.get("link") else "",
         }
@@ -463,7 +497,8 @@ def run(fake: bool = False) -> int:
         lines = [
             f"台北 ⇄ {p['name']}（{row['airports'] or p['origin'] + '-' + p['dest']}，來回）",
             f"出發 {row['depart']}，回程 {row['return']}",
-            f"{row['airlines'] or '航空公司未知'}・{'直飛' if row['stops'] == 0 else '最多 ' + str(row['stops']) + ' 次轉機'}",
+            f"航空：{row['airlines'] or '未提供'}"
+            + ("・直飛" if row["stops"] == 0 else f"・最多 {row['stops']} 次轉機（轉機段可能是其他航空）"),
         ]
         if a["mean"]:
             lines.append(f"比平均便宜 {(1 - row['price'] / a['mean']) * 100:.0f}%")

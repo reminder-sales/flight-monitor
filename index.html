@@ -134,7 +134,7 @@ function render() {
         return `
         <button class="row" aria-expanded="false" data-id="${p.id}">
           <span class="route">${routeLabel(p)}<small>${tripLabel(p)}</small></span>
-          <span class="num">${fmt(p.best?.price)}<small>${p.best ? "最低・" + md(p.best.depart) + " 出發" : "尚無資料"}</small></span>
+          <span class="num">${fmt(p.best?.price)}<small>${p.best ? "最低・" + md(p.best.depart) + " 出發" + (p.best.airlines ? "・" + esc(p.best.airlines) : "") : "尚無資料"}</small></span>
           <span class="num hide-sm">${fmt(p.threshold)}<small>門檻（平均 ${fmt(p.mean)}）</small></span>
           <span class="chip ${cls}">${txt}</span>
         </button>
