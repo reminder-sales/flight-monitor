@@ -32,6 +32,22 @@ destinations:
     airport: TYO       # 羽田 + 成田
   - name: 大阪
     airport: OSA       # 關西 + 伊丹
+  - name: 名古屋
+    airport: NGO       # 中部
+
+  # ---- 東南亞 ----
+  - name: 曼谷
+    airport: BKK       # 蘇凡納布 + 廊曼
+  - name: 吉隆坡
+    airport: KUL
+
+  # ---- 澳洲 ----
+  - name: 雪梨
+    airport: SYD
+    stay_days: [5, 14]
+  - name: 墨爾本
+    airport: MEL
+    stay_days: [5, 14]
 
   # ---- 歐洲（可轉機） ----
   - name: 倫敦
@@ -59,8 +75,8 @@ alert:
   renotify_after_days: 7 # 或隔幾天後還是這麼便宜，再提醒一次
 
 # 每次執行最多查幾筆（一筆 = 一條路線的一個月份）。
-# 4 個目的地 × 13 個月 = 52 筆，每次都能全部查完。
-max_queries_per_run: 100
+# 9 個目的地 × 13 個月 = 117 筆，每次都能全部查完。
+max_queries_per_run: 150
 seconds_between_queries: 1
 
 # 注意：這個價格來源的票價「不含托運行李」，也沒辦法指定加行李。
