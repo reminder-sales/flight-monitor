@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 PRICES = DATA / "prices.csv"
 STATE = DATA / "state.json"
+OUTBOX = ROOT / "outbox.json"  # 等網頁更新後才發的通知（不存進 repo）
 SUMMARY = DATA / "summary.json"
 TZ = dt.timezone(dt.timedelta(hours=8))  # 台灣時間
 API = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
@@ -100,7 +101,19 @@ def load_config() -> dict:
     n = cfg.get("ntfy") or {}
     NTFY["server"] = str(n.get("server") or "https://ntfy.sh").rstrip("/")
     NTFY["topic"] = str(n.get("topic") or "").strip()
+    SITE["url"] = site_url(cfg)
     return cfg
+
+
+def site_url(cfg: dict) -> str:
+    """網頁網址：config.yaml 的 site_url；沒填的話用 GitHub Pages 預設網址。"""
+    if cfg.get("site_url"):
+        return str(cfg["site_url"]).rstrip("/") + "/"
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if "/" in repo:
+        owner, name = repo.split("/", 1)
+        return f"https://{owner.lower()}.github.io/{name}/"
+    return ""
 
 
 def build_points(cfg: dict) -> list[dict]:
@@ -238,6 +251,7 @@ def fake_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
 
 MARKER = ""  # Travelpayouts 推薦碼，由 config.yaml 的 aviasales_marker 設定
 NTFY = {"server": "https://ntfy.sh", "topic": ""}  # 公開訂閱頻道，由 config.yaml 的 ntfy 設定
+SITE = {"url": ""}  # 網頁網址，通知點開會到這裡
 
 
 def aviasales_url(p: dict, depart: str, ret: str, link: str = "") -> str:
@@ -327,12 +341,14 @@ def parse_bark(raw: str) -> tuple[str, str]:
     return default, (m.group(0) if m else "")
 
 
-def notify(title: str, body: str, url: str | None = None, copy: str | None = None) -> list[str]:
-    """依照有設定的 Secrets 發送。回傳成功的管道。"""
+def notify(title: str, body: str, url: str | None = None, copy: str | None = None,
+           gflights: str | None = None) -> list[str]:
+    """依照有設定的 Secrets 發送。回傳成功的管道。
+    url：點通知開啟的網址（網頁）；copy：Aviasales 連結；gflights：Google Flights 連結。"""
     sent = []
     server, bark_key = parse_bark(os.environ.get("BARK_KEY", ""))
     if bark_key:
-        bark_body = body + ("\n※ 長按通知可複製 Aviasales 連結（英文介面）" if copy else "")
+        bark_body = body + ("\n※ 點開看網頁；長按可複製 Aviasales 連結（英文介面）" if copy else "")
         payload = {"device_key": bark_key, "title": title, "body": bark_body,
                    "group": "機票監控", "level": "timeSensitive", "sound": "minuet"}
         if url:
@@ -358,7 +374,8 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
         actions = []
         if url:
             msg["click"] = url
-            actions.append({"action": "view", "label": "Google Flights", "url": url, "clear": False})
+        if gflights:
+            actions.append({"action": "view", "label": "Google Flights", "url": gflights, "clear": False})
         if copy:
             actions.append({"action": "view", "label": "Aviasales（英文介面）", "url": copy, "clear": False})
         if actions:
@@ -382,7 +399,8 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
         msg["Subject"] = title
         msg["From"] = user
         msg["To"] = os.environ.get("MAIL_TO", "").strip() or user
-        msg.set_content(body + (f"\n\nGoogle Flights：{url}" if url else "")
+        msg.set_content(body + (f"\n\n網頁：{url}" if url else "")
+                        + (f"\n\nGoogle Flights：{gflights}" if gflights else "")
                         + (f"\n\nAviasales（英文介面）：{copy}" if copy else ""))
         try:
             host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
@@ -544,6 +562,7 @@ def run(fake: bool = False) -> int:
             per_point[a["p"]["id"]] = n + 1
 
     cur = cfg.get("currency", "TWD")
+    outbox = []
     for a in chosen:
         p, row = a["p"], a["row"]
         title = f"✈️ {p['name']} {cur} {fmt(row['price'])} 特價！"
@@ -558,11 +577,12 @@ def run(fake: bool = False) -> int:
         if a["prev"] is not None and a["prev"] != row["price"]:
             lines.append(f"較上次 {row['price'] - a['prev']:+,}")
         lines += a["reasons"]
-        lines.append("※ 票價不含托運行李，點開到 Google Flights 可加行李確認")
+        lines.append("※ 票價不含托運行李，可到 Google Flights 加行李確認")
         url = google_flights_url(p, row["depart"], row["return"])
         avia = aviasales_url(p, row["depart"], row["return"], row.get("link", ""))
-        sent = notify(title, "\n".join(lines), url, avia)
-        print(f"🔔 {title} → {', '.join(sent) or '未發送'}")
+        page = (SITE["url"] + "#" + p["id"]) if SITE["url"] else url
+        outbox.append({"title": title, "body": "\n".join(lines), "url": page,
+                       "copy": avia, "gflights": url})
         state["alerted"][a["key"]] = {"price": row["price"], "at": now.isoformat()}
         state.setdefault("alerts", []).append({
             "at": now.isoformat(), "point": p["id"], "name": p["name"],
@@ -579,11 +599,64 @@ def run(fake: bool = False) -> int:
     save_json(STATE, state)
     save_json(SUMMARY, build_summary(cfg, points, history, state, now))
 
+    if os.environ.get("DEFER_NOTIFY"):
+        # 先讓資料存回 repo、網頁更新好，再由 --send-outbox 發通知
+        OUTBOX.write_text(json.dumps(outbox, ensure_ascii=False), encoding="utf-8")
+        print(f"已排入 {len(outbox)} 則通知，等網頁更新後發送")
+    else:
+        send_messages(outbox)
+
     print(f"完成：成功 {ok}、失敗 {errors}、新價格 {len(new_rows)} 筆、通知 {len(chosen)}")
     if batch and ok == 0:
         print("❌ 全部查詢都失敗，請檢查 TRAVELPAYOUTS_TOKEN 是否正確。")
         return 1
     return 0
+
+
+def send_messages(messages: list[dict]) -> None:
+    for m in messages:
+        sent = notify(m["title"], m["body"], m.get("url"), m.get("copy"), m.get("gflights"))
+        print(f"🔔 {m['title']} → {', '.join(sent) or '未發送'}")
+
+
+def send_outbox() -> int:
+    load_config()
+    if not OUTBOX.exists():
+        print("沒有待發送的通知")
+        return 0
+    messages = json.loads(OUTBOX.read_text(encoding="utf-8"))
+    send_messages(messages)
+    OUTBOX.unlink()
+    return 0
+
+
+def test_notify() -> int:
+    """發一則測試通知：用目前資料裡最便宜的一筆，格式和真的特價通知一樣。"""
+    cfg = load_config()
+    cur = cfg.get("currency", "TWD")
+    summary = json.loads(SUMMARY.read_text(encoding="utf-8")) if SUMMARY.exists() else {}
+    pts = [p for p in summary.get("points", []) if p.get("best")]
+    if not pts:
+        sent = notify("✈️ 機票監控測試", "收到這則通知，代表設定成功了！點開會打開機票監控網頁。",
+                      SITE["url"] or "https://www.google.com/travel/flights")
+    else:
+        p = min(pts, key=lambda x: x["best"]["price"] / (x["mean"] or x["best"]["price"]))
+        b = p["best"]
+        lines = [
+            "（這是測試通知，不是真的特價）",
+            f"台北 ⇄ {p['name']}（{p['out_from']}-{p['dest']}，來回）",
+            f"出發 {b['depart']}，回程 {b['return']}",
+            f"航空：{b.get('airlines') or '未提供'}"
+            + ("・直飛" if b.get("stops") == 0 else f"・最多 {b.get('stops')} 次轉機（轉機段可能是其他航空）"),
+        ]
+        if p.get("mean"):
+            lines.append(f"目前平均 {fmt(p['mean'])}，這筆便宜 {(1 - b['price'] / p['mean']) * 100:.0f}%")
+        lines.append("※ 票價不含托運行李，可到 Google Flights 加行李確認")
+        page = (SITE["url"] + "#" + p["id"]) if SITE["url"] else b["url"]
+        sent = notify(f"✈️ [測試] {p['name']} {cur} {fmt(b['price'])}", "\n".join(lines),
+                      page, b.get("aviasales"), b.get("url"))
+    print("已發送：" + (", ".join(sent) or "沒有任何管道"))
+    return 0 if sent else 1
 
 
 def probe() -> int:
@@ -610,15 +683,14 @@ def main() -> int:
     ap.add_argument("--test-notify", action="store_true", help="只發一則測試通知")
     ap.add_argument("--probe", action="store_true", help="印出 API 回傳的樣子")
     ap.add_argument("--fake", action="store_true", help="用假價格測試（不連網）")
+    ap.add_argument("--send-outbox", action="store_true", help="發送排入的通知")
     args = ap.parse_args()
     if args.test_notify:
-        load_config()  # 讀取 ntfy 等通知設定
-        sent = notify("✈️ 機票監控測試", "收到這則通知，代表設定成功了！",
-                      "https://www.google.com/travel/flights")
-        print("已發送：" + (", ".join(sent) or "沒有任何管道"))
-        return 0 if sent else 1
+        return test_notify()
     if args.probe:
         return probe()
+    if args.send_outbox:
+        return send_outbox()
     return run(fake=args.fake)
 
 

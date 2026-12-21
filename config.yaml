@@ -3,6 +3,7 @@
 # 價格來源：Travelpayouts（Aviasales）。都是來回票。
 
 currency: TWD        # 價格幣別
+site_url: https://reminder-sales.github.io/flight-monitor/  # 網頁網址，點通知會打開這裡
 
 # Travelpayouts 推薦碼（合作夥伴 ID）。網頁和通知裡的 Aviasales 連結會帶上它，
 # 別人透過連結訂票時你可能獲得佣金，不影響訂票的人的價格。不想用就留空：""

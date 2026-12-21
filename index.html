@@ -35,6 +35,8 @@
          background: none; color: inherit; font: inherit; text-align: left; width: 100%; }
   .row:hover { background: var(--page); }
   .row[aria-expanded="true"] { border-color: var(--line); background: var(--page); }
+  .row.focus { border-color: var(--series); box-shadow: 0 0 0 2px var(--series-soft); }
+  .card.focus-card { border-color: var(--series); }
   .route { font-weight: 600; }
   .route small { display: block; font-weight: 400; color: var(--ink-2); font-size: 12px; }
   .num { font-variant-numeric: tabular-nums; }
@@ -184,7 +186,23 @@ function render() {
     box.hidden = open;
     if (!open && !box.dataset.ready) { renderDetail(box, d.points.find(p => p.id === btn.dataset.id)); box.dataset.ready = 1; }
   }));
+  focusFromHash();
 }
+
+// 從通知點開時網址會帶 #航線代碼（例如 #TPE-TYO）：自動展開那條航線並捲過去
+function focusFromHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  const btn = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+  if (!btn) return;
+  document.querySelectorAll(".row.focus").forEach(b => b.classList.remove("focus"));
+  document.querySelectorAll(".card.focus-card").forEach(c => c.classList.remove("focus-card"));
+  btn.classList.add("focus");
+  btn.closest(".card")?.classList.add("focus-card");
+  if (btn.getAttribute("aria-expanded") !== "true") btn.click();
+  setTimeout(() => btn.closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+}
+window.addEventListener("hashchange", () => DATA && focusFromHash());
 
 function renderDetail(box, p) {
   box.innerHTML = `

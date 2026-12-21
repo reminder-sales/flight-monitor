@@ -39,6 +39,7 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
+          DEFER_NOTIFY: "1"
         run: python monitor.py ${{ inputs.test_notify && '--test-notify' || '' }}
 
       - name: 存回價格紀錄
@@ -54,3 +55,17 @@ jobs:
             git pull --rebase
             git push
           fi
+
+      - name: 等網頁更新後發送通知
+        if: ${{ always() && !inputs.test_notify && hashFiles('outbox.json') != '' }}
+        env:
+          BARK_KEY: ${{ secrets.BARK_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: |
+          if [ "$(cat outbox.json)" != "[]" ]; then
+            echo "等 GitHub Pages 更新網頁…"
+            sleep 90
+          fi
+          python monitor.py --send-outbox
