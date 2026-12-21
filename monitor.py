@@ -20,6 +20,7 @@ import datetime as dt
 import json
 import os
 import random
+import re
 import smtplib
 import statistics
 import sys
@@ -307,15 +308,26 @@ def threshold(stats: dict, k: float) -> float | None:
 
 # ---------------------------------------------------------------- 通知
 
+def parse_bark(raw: str) -> tuple[str, str]:
+    """從 BARK_KEY 取出伺服器和 Key。可以貼：
+    - 只有 Key：AbCdEf123
+    - 網址：https://api.day.app/AbCdEf123/這裡改成你自己的推送內容
+    - Bark App「Copy」複製的整行指令：curl -X GET 'https://api.day.app/AbCdEf123/title/body?...'
+    """
+    raw = (raw or "").strip().strip("'\"")
+    default = os.environ.get("BARK_SERVER", "https://api.day.app").rstrip("/")
+    m = re.search(r"(https?://[^/\s'\"]+)/([A-Za-z0-9]+)", raw)
+    if m:
+        return m.group(1), m.group(2)
+    m = re.search(r"[A-Za-z0-9]{8,}", raw)
+    return default, (m.group(0) if m else "")
+
+
 def notify(title: str, body: str, url: str | None = None, copy: str | None = None) -> list[str]:
     """依照有設定的 Secrets 發送。回傳成功的管道。"""
     sent = []
-    bark_key = os.environ.get("BARK_KEY", "").strip()
+    server, bark_key = parse_bark(os.environ.get("BARK_KEY", ""))
     if bark_key:
-        server = os.environ.get("BARK_SERVER", "https://api.day.app").rstrip("/")
-        # 也接受整串網址 https://api.day.app/xxxx/
-        if bark_key.startswith("http"):
-            server, bark_key = bark_key.rstrip("/").rsplit("/", 1)
         payload = {"device_key": bark_key, "title": title, "body": body,
                    "group": "機票監控", "level": "timeSensitive", "sound": "minuet"}
         if url:
@@ -329,6 +341,9 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
             with urllib.request.urlopen(req, timeout=15) as r:
                 r.read()
             sent.append("Bark")
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:200]
+            print(f"  ⚠️ Bark 發送失敗：HTTP {e.code} {detail}")
         except Exception as e:
             print(f"  ⚠️ Bark 發送失敗：{e}")
 
