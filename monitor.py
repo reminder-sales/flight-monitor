@@ -92,8 +92,11 @@ def airline_name(code: str) -> str:
 # ---------------------------------------------------------------- 設定與任務
 
 def load_config() -> dict:
+    global MARKER
     with open(ROOT / "config.yaml", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        cfg = yaml.safe_load(f)
+    MARKER = str(cfg.get("aviasales_marker") or "").strip()
+    return cfg
 
 
 def build_points(cfg: dict) -> list[dict]:
@@ -229,12 +232,18 @@ def fake_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
     return rows
 
 
+MARKER = ""  # Travelpayouts 推薦碼，由 config.yaml 的 aviasales_marker 設定
+
+
 def aviasales_url(p: dict, depart: str, ret: str, link: str = "") -> str:
-    """Aviasales 連結（英文介面）。有 API 給的連結就用（會帶到找到這個價格的那筆搜尋）。"""
-    if link:
-        return link
-    d, r = dt.date.fromisoformat(depart), dt.date.fromisoformat(ret)
-    return f"https://www.aviasales.com/search/{p['origin']}{d:%d%m}{p['dest']}{r:%d%m}1"
+    """Aviasales 連結（英文介面）。有 API 給的連結就用（會帶到找到這個價格的那筆搜尋）。
+    有設定推薦碼的話會加在連結後面。"""
+    if not link:
+        d, r = dt.date.fromisoformat(depart), dt.date.fromisoformat(ret)
+        link = f"https://www.aviasales.com/search/{p['origin']}{d:%d%m}{p['dest']}{r:%d%m}1"
+    if MARKER and "marker=" not in link:
+        link += ("&" if "?" in link else "?") + "marker=" + urllib.parse.quote(MARKER)
+    return link
 
 
 def google_flights_url(p: dict, depart: str, ret: str) -> str:

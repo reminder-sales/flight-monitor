@@ -66,6 +66,10 @@ destinations:
 
 常用代碼：台北 TPE｜東京 TYO、大阪 OSA、名古屋 NGO、福岡 FUK、札幌 SPK、沖繩 OKA｜倫敦 LON、巴黎 PAR、法蘭克福 FRA、慕尼黑 MUC、阿姆斯特丹 AMS、維也納 VIE、布拉格 PRG、羅馬 ROM、米蘭 MIL、蘇黎世 ZRH、伊斯坦堡 IST。
 
+## Aviasales 推薦碼
+
+`config.yaml` 的 `aviasales_marker` 是 Travelpayouts 合作夥伴 ID。網頁和通知裡的 Aviasales 連結會帶上它，別人透過連結訂票時可能獲得佣金（訂票的人價格不變）。佣金可以在 Travelpayouts 後台的「報表」查看。不想用就改成 `""`。
+
 ## 常見問題
 
 - **Actions 顯示失敗（紅色 ✗）**：全部查詢都失敗時會標成失敗，GitHub 會寄信通知你。通常是 `TRAVELPAYOUTS_TOKEN` 錯了或過期。

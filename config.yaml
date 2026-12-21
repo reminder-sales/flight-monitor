@@ -3,6 +3,10 @@
 # 價格來源：Travelpayouts（Aviasales）。都是來回票。
 
 currency: TWD        # 價格幣別
+
+# Travelpayouts 推薦碼（合作夥伴 ID）。網頁和通知裡的 Aviasales 連結會帶上它，
+# 別人透過連結訂票時你可能獲得佣金，不影響訂票的人的價格。不想用就留空：""
+aviasales_marker: "826825"
 max_stops: 1         # 預設最多轉機次數（0 = 只看直飛；刪掉這行 = 不限）
 
 # 出發城市。TPE = 台北（桃園 + 松山都算），結果會標出實際是哪個機場。
