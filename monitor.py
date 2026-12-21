@@ -370,7 +370,7 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
 
     if NTFY["topic"]:
         msg = {"topic": NTFY["topic"], "title": title, "message": body,
-               "tags": ["airplane"], "priority": 4}
+               "priority": 4}
         actions = []
         if url:
             msg["click"] = url
