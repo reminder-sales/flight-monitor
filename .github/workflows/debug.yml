@@ -14,4 +14,5 @@ jobs:
         run: |
           if [ -z "$TRAVELPAYOUTS_TOKEN" ]; then echo "❌ 找不到 TRAVELPAYOUTS_TOKEN"; exit 1; fi
           echo "Token 長度：${#TRAVELPAYOUTS_TOKEN}"
-          python probe_endpoints.py
+          python monitor.py
+          python -c "import json;s=json.load(open('data/summary.json'));[print(p['id'],p['n'],len(p['calendar'])) for p in s['points']]"

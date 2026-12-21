@@ -105,11 +105,11 @@ def pick_batch(tasks: list, cursor: int, size: int) -> tuple[list, int]:
 
 # ---------------------------------------------------------------- 查價
 
-def api_get(params: dict) -> dict:
+def api_get(params: dict, path: str = API) -> dict:
     token = os.environ.get("TRAVELPAYOUTS_TOKEN", "").strip()
     if not token:
         raise RuntimeError("沒有設定 TRAVELPAYOUTS_TOKEN")
-    url = API + "?" + urllib.parse.urlencode(params)
+    url = path + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"X-Access-Token": token, "Accept-Encoding": "identity"})
     for attempt in range(3):
         try:
@@ -124,18 +124,38 @@ def api_get(params: dict) -> dict:
     raise RuntimeError("重試後仍失敗")
 
 
+CALENDAR = "https://api.travelpayouts.com/v1/prices/calendar"
+
+
 def fetch_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
-    """查一個月份：回傳每個出發日最便宜、且符合天數和轉機條件的來回票。"""
+    """查一個月份：回傳每個出發日最便宜、且符合天數和轉機條件的來回票。
+
+    合併兩種查法，資料比較多：
+      1. v3 prices_for_dates：來回票（有機場、連結）
+      2. v1 prices/calendar：每個出發日的最低價日曆
+    """
+    cur = cfg.get("currency", "TWD").lower()
     res = api_get({
         "origin": p["origin"], "destination": p["dest"],
         "departure_at": month, "one_way": "false", "unique": "false",
         "sorting": "price", "direct": "true" if p["max_stops"] == 0 else "false",
-        "currency": cfg.get("currency", "TWD").lower(), "limit": 1000, "page": 1,
+        "currency": cur, "limit": 1000, "page": 1,
     })
     if not res.get("success", True):
         raise RuntimeError(str(res.get("error") or res)[:200])
+    candidates = list(res.get("data") or [])
+    try:
+        cal = api_get({"origin": p["origin"], "destination": p["dest"], "depart_date": month,
+                       "calendar_type": "departure_date", "currency": cur}, CALENDAR)
+        data = cal.get("data") or {}
+        for t in (data.values() if isinstance(data, dict) else data):
+            if (t.get("departure_at") or "").startswith(month):
+                candidates.append(t)
+    except Exception as e:  # 日曆查不到不影響主要結果
+        print(f"    （日曆查詢失敗：{str(e)[:80]}）")
+
     best: dict[str, dict] = {}
-    for t in res.get("data") or []:
+    for t in candidates:
         depart = (t.get("departure_at") or "")[:10]
         ret = (t.get("return_at") or "")[:10]
         if not depart or not ret or depart < today or not t.get("price"):
@@ -152,7 +172,7 @@ def fetch_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
         best[depart] = {
             "depart": depart, "return": ret, "price": int(round(t["price"])),
             "airlines": AIRLINES.get(code, code), "stops": stops,
-            "airports": f"{t.get('origin_airport', '')}-{t.get('destination_airport', '')}",
+            "airports": f"{t.get('origin_airport') or t.get('origin', '')}-{t.get('destination_airport') or t.get('destination', '')}",
             "link": "https://www.aviasales.com" + t["link"] if t.get("link") else "",
         }
     return sorted(best.values(), key=lambda r: r["depart"])
