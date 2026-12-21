@@ -1,53 +1,41 @@
 # ✈️ 機票監控設定
 # 直接在 GitHub 網頁上編輯這個檔案、按 Commit，下一次執行就會套用。
+# 價格來源：Travelpayouts（Aviasales）。都是來回票。
 
 currency: TWD        # 價格幣別
-adults: 1            # 成人人數
-seat: economy        # economy / premium-economy / business / first
 max_stops: 1         # 預設最多轉機次數（0 = 只看直飛；刪掉這行 = 不限）
 
-# 行李：票價會加上這些行李的預估費用（廉航不含行李的票價才不會看起來特別便宜）
-# Google Flights 只能算「件數」，每件的重量上限依各航空公司規定（多數是 20～23 公斤）
-checked_bags: 1      # 托運行李件數（0～2）
-carry_on_bags: 1     # 手提行李件數（0～1）
-
-# 預設出發／回來的機場：桃園。
-# 會自動組合「去程機場 × 回程機場」，例如 origins: [TPE, TSA] 會查
-#   桃園來回、松山來回、桃園去松山回、松山去桃園回
+# 出發城市。TPE = 台北（桃園 + 松山都算），結果會標出實際是哪個機場。
 origins: [TPE]
 
-# 想去的地方（機場三碼代號）。每個目的地可以另外設定：
-#   origins     這個目的地要從哪些機場出發（松山的國際線很少，例如羽田）
-#   max_stops   最多轉機次數
-#   stay_days   玩幾天
+# 想去的地方。可以填城市代碼（同城市所有機場一起查），也可以填單一機場代碼。
+# 每個目的地可以另外設定：
+#   max_stops    最多轉機次數
+#   stay_days    玩幾天，[最少, 最多]
 #   target_price 低於這個價格也通知（選填，不用等統計資料累積）
 # 轉機地點不設限：經香港、澳門、曼谷、越南、中國等地轉機的航班都會算進去。
 destinations:
   # ---- 日本 ----
-  - name: 東京羽田
-    airport: HND
-    origins: [TPE, TSA]  # 松山有飛羽田，兩個都查
-  - name: 東京成田
-    airport: NRT
+  - name: 東京
+    airport: TYO       # 羽田 + 成田
   - name: 大阪
-    airport: KIX
+    airport: OSA       # 關西 + 伊丹
 
   # ---- 歐洲（可轉機） ----
   - name: 倫敦
-    airport: LHR
+    airport: LON
     max_stops: 2
-    stay_days: [10]
+    stay_days: [7, 14]
   - name: 巴黎
-    airport: CDG
+    airport: PAR
     max_stops: 2
-    stay_days: [10]
+    stay_days: [7, 14]
 
 # 要查哪些日期
 dates:
-  min_days_ahead: 14     # 從幾天後開始查
+  min_days_ahead: 7      # 幾天內出發的票不看
   months_ahead: 12       # 一路查到幾個月後（整年度）
-  step_days: 7           # 每隔幾天取一個出發日
-  stay_days: [5]         # 預設玩幾天（可以填多個，例如 [4, 7]）
+  stay_days: [3, 7]      # 預設玩幾天 [最少, 最多]
 
 # 通知規則（貼文的做法）：
 #   價格 < 該路線一年來的平均價 − 2 個標準差 → 通知你趕快訂
@@ -55,10 +43,13 @@ alert:
   sd_multiplier: 2       # 幾個標準差
   history_days: 365      # 用多久的歷史算平均
   min_samples: 30        # 至少累積幾筆價格才開始用統計判斷（避免剛開始亂叫）
-  renotify_drop_pct: 3   # 同一班已通知過，要再便宜幾 % 才再通知一次
+  renotify_drop_pct: 3   # 同一天出發已通知過，要再便宜幾 % 才再通知一次
   renotify_after_days: 7 # 或隔幾天後還是這麼便宜，再提醒一次
 
-# 每次執行最多查幾筆（太多會被 Google 擋）。
-# 沒查到的日期下一次執行會接著查，幾天內就會全部輪過一遍。
-max_queries_per_run: 60
-seconds_between_queries: 3
+# 每次執行最多查幾筆（一筆 = 一條路線的一個月份）。
+# 4 個目的地 × 13 個月 = 52 筆，每次都能全部查完。
+max_queries_per_run: 100
+seconds_between_queries: 1
+
+# 注意：這個價格來源的票價「不含托運行李」，也沒辦法指定加行李。
+# 通知裡的連結會開 Google Flights，可以在那裡加行李確認實際價格。

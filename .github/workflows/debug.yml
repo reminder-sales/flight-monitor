@@ -8,4 +8,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - run: python debug_google.py
+      - name: 檢查 API
+        env:
+          TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+        run: |
+          if [ -z "$TRAVELPAYOUTS_TOKEN" ]; then echo "❌ 找不到 TRAVELPAYOUTS_TOKEN"; exit 1; fi
+          echo "Token 長度：${#TRAVELPAYOUTS_TOKEN}"
+          python monitor.py --probe
+          python monitor.py
+          cat data/state.json | head -20

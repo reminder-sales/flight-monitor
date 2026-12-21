@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""機票監控：定時查 Google Flights，價格低於「年度平均 − 2 個標準差」就推播通知。
+"""機票監控：定時查 Travelpayouts（Aviasales）票價，價格低於「年度平均 − 2 個標準差」就推播通知。
 
 完全不用 AI、不花 Token。由 GitHub Actions 每天自動執行兩次。
 
 用法：
     python monitor.py                # 正常執行（查價、存檔、需要時通知）
     python monitor.py --test-notify  # 只發一則測試通知，確認手機收得到
+    python monitor.py --probe        # 查一個月份，印出 API 回傳的樣子（檢查用，不存檔）
     python monitor.py --fake         # 用假價格跑一次（不連網，測試用）
+
+需要環境變數 TRAVELPAYOUTS_TOKEN（存在 GitHub Secrets）。
 """
 
 from __future__ import annotations
@@ -21,6 +24,8 @@ import smtplib
 import statistics
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from email.message import EmailMessage
 from pathlib import Path
@@ -33,10 +38,21 @@ PRICES = DATA / "prices.csv"
 STATE = DATA / "state.json"
 SUMMARY = DATA / "summary.json"
 TZ = dt.timezone(dt.timedelta(hours=8))  # 台灣時間
+API = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
 
 CSV_FIELDS = [
-    "checked_at", "point", "depart", "return", "price", "airlines", "stops",
+    "checked_at", "point", "depart", "return", "price", "airlines", "stops", "airports",
 ]
+
+AIRLINES = {
+    "BR": "長榮", "CI": "華航", "JX": "星宇", "IT": "台灣虎航", "AE": "華信", "B7": "立榮",
+    "JL": "日航", "NH": "全日空", "MM": "樂桃", "GK": "捷星日本", "TR": "酷航", "7C": "濟州",
+    "CX": "國泰", "UO": "香港快運", "HX": "香港航空", "NX": "澳門航空", "TG": "泰航",
+    "VN": "越南航空", "VJ": "越捷", "SQ": "新加坡航空", "MH": "馬航", "CZ": "南航",
+    "MU": "東航", "CA": "國航", "EK": "阿聯酋", "QR": "卡達", "EY": "阿提哈德",
+    "TK": "土耳其航空", "KL": "荷航", "AF": "法航", "BA": "英航", "LH": "漢莎",
+    "LX": "瑞士航空", "OS": "奧地利航空", "AY": "芬航", "TP": "葡航", "KE": "大韓", "OZ": "韓亞",
+}
 
 
 # ---------------------------------------------------------------- 設定與任務
@@ -47,47 +63,34 @@ def load_config() -> dict:
 
 
 def build_points(cfg: dict) -> list[dict]:
-    """每一種「去程機場 × 目的地 × 回程機場」組合就是一個監控點。"""
+    """每一種「出發城市 × 目的地」就是一個監控點（來回票）。"""
     points = []
     for d in cfg["destinations"]:
         dest = d["airport"].upper()
-        # 每個目的地可以有自己的出發機場、轉機次數、天數；沒寫就用全域設定
-        origins = [o.upper() for o in d.get("origins", cfg["origins"])]
         max_stops = d["max_stops"] if "max_stops" in d else cfg.get("max_stops")
-        stay_days = d.get("stay_days", cfg["dates"].get("stay_days", [5]))
-        for out_from in origins:
-            for back_to in origins:
-                points.append({
-                    "id": f"{out_from}-{dest}-{back_to}",
-                    "name": d["name"],
-                    "dest": dest,
-                    "out_from": out_from,
-                    "back_to": back_to,
-                    "trip": "round-trip" if out_from == back_to else "multi-city",
-                    "target_price": d.get("target_price"),
-                    "max_stops": max_stops,
-                    "stay_days": stay_days,
-                })
+        stay = d.get("stay_days", cfg["dates"].get("stay_days", [3, 7]))
+        for origin in [o.upper() for o in d.get("origins", cfg["origins"])]:
+            points.append({
+                "id": f"{origin}-{dest}",
+                "name": d["name"],
+                "dest": dest,
+                "origin": origin,
+                "max_stops": max_stops,
+                "stay_min": min(stay),
+                "stay_max": max(stay),
+                "target_price": d.get("target_price"),
+            })
     return points
 
 
 def build_tasks(cfg: dict, points: list[dict], today: dt.date) -> list[tuple]:
-    dc = cfg["dates"]
-    start = today + dt.timedelta(days=dc.get("min_days_ahead", 14))
-    end = today + dt.timedelta(days=round(dc.get("months_ahead", 12) * 30.5))
-    step = dt.timedelta(days=dc.get("step_days", 7))
-    departs = []
-    d = start
-    while d <= end:
-        departs.append(d)
-        d += step
-    tasks = []
-    for depart in departs:
-        for p in points:
-            for stay in p["stay_days"]:
-                ret = depart + dt.timedelta(days=stay)
-                tasks.append((p, depart.isoformat(), ret.isoformat()))
-    return tasks
+    """每個監控點 × 每個月份 = 一次查詢（一次就拿到整個月每天的最低價）。"""
+    months = []
+    y, m = today.year, today.month
+    for _ in range(cfg["dates"].get("months_ahead", 12) + 1):
+        months.append(f"{y}-{m:02d}")
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return [(p, month) for month in months for p in points]
 
 
 def pick_batch(tasks: list, cursor: int, size: int) -> tuple[list, int]:
@@ -102,59 +105,80 @@ def pick_batch(tasks: list, cursor: int, size: int) -> tuple[list, int]:
 
 # ---------------------------------------------------------------- 查價
 
-def make_query(cfg: dict, p: dict, depart: str, ret: str):
-    from fast_flights import FlightQuery, Passengers, create_query
-
-    legs = [
-        FlightQuery(date=depart, from_airport=p["out_from"], to_airport=p["dest"]),
-        FlightQuery(date=ret, from_airport=p["dest"], to_airport=p["back_to"]),
-    ]
-    return create_query(
-        flights=legs,
-        trip=p["trip"],
-        seat=cfg.get("seat", "economy"),
-        passengers=Passengers(adults=cfg.get("adults", 1)),
-        currency=cfg.get("currency", "TWD"),
-        language="zh-TW",
-        max_stops=p["max_stops"],
-        checked_bags=cfg.get("checked_bags", 0),
-        carry_on_bags=cfg.get("carry_on_bags", 0),
-    )
-
-
-def flights_url(cfg: dict, p: dict, depart: str, ret: str) -> str:
-    try:
-        return make_query(cfg, p, depart, ret).url()
-    except Exception:
-        return "https://www.google.com/travel/flights"
+def api_get(params: dict) -> dict:
+    token = os.environ.get("TRAVELPAYOUTS_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("沒有設定 TRAVELPAYOUTS_TOKEN")
+    url = API + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"X-Access-Token": token, "Accept-Encoding": "identity"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < 2:  # 查太快，等一下再試
+                time.sleep(10 * (attempt + 1))
+                continue
+            body = e.read().decode("utf-8", "replace")[:200]
+            raise RuntimeError(f"HTTP {e.code}: {body}") from None
+    raise RuntimeError("重試後仍失敗")
 
 
-def fetch_price(cfg: dict, p: dict, depart: str, ret: str) -> dict | None:
-    """回傳最低價那一班；查不到航班回傳 None；被擋或格式改變會丟例外。"""
-    from fast_flights import FlightsNotFound, get_flights
+def fetch_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
+    """查一個月份：回傳每個出發日最便宜、且符合天數和轉機條件的來回票。"""
+    res = api_get({
+        "origin": p["origin"], "destination": p["dest"],
+        "departure_at": month, "one_way": "false", "unique": "false",
+        "sorting": "price", "direct": "true" if p["max_stops"] == 0 else "false",
+        "currency": cfg.get("currency", "TWD").lower(), "limit": 1000, "page": 1,
+    })
+    if not res.get("success", True):
+        raise RuntimeError(str(res.get("error") or res)[:200])
+    best: dict[str, dict] = {}
+    for t in res.get("data") or []:
+        depart = (t.get("departure_at") or "")[:10]
+        ret = (t.get("return_at") or "")[:10]
+        if not depart or not ret or depart < today or not t.get("price"):
+            continue
+        stay = (dt.date.fromisoformat(ret) - dt.date.fromisoformat(depart)).days
+        if not p["stay_min"] <= stay <= p["stay_max"]:
+            continue
+        stops = max(t.get("transfers") or 0, t.get("return_transfers") or 0)
+        if p["max_stops"] is not None and stops > p["max_stops"]:
+            continue
+        if depart in best and best[depart]["price"] <= t["price"]:
+            continue
+        code = t.get("airline") or ""
+        best[depart] = {
+            "depart": depart, "return": ret, "price": int(round(t["price"])),
+            "airlines": AIRLINES.get(code, code), "stops": stops,
+            "airports": f"{t.get('origin_airport', '')}-{t.get('destination_airport', '')}",
+            "link": "https://www.aviasales.com" + t["link"] if t.get("link") else "",
+        }
+    return sorted(best.values(), key=lambda r: r["depart"])
 
-    try:
-        results = get_flights(make_query(cfg, p, depart, ret))
-    except FlightsNotFound:
-        return None
-    priced = [f for f in results if f.price and f.price > 0]
-    if not priced:
-        return None
-    best = min(priced, key=lambda f: f.price)
-    return {
-        "price": int(best.price),
-        "airlines": "、".join(best.airlines or []),
-        "stops": max(len(best.flights) - 1, 0),
-    }
 
-
-def fake_price(cfg: dict, p: dict, depart: str, ret: str) -> dict | None:
+def fake_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
     """測試用假價格：每條路線有自己的基準價，偶爾出現特價。"""
-    base = 6000 + (sum(map(ord, p["id"])) % 50) * 120
-    price = random.gauss(base, base * 0.08)
-    if random.random() < 0.03:
-        price *= 0.6
-    return {"price": int(price), "airlines": "測試航空", "stops": random.choice([0, 1])}
+    y, m = map(int, month.split("-"))
+    base = 9000 + (sum(map(ord, p["id"])) % 50) * 300
+    rows = []
+    for day in range(1, 29, 3):
+        depart = dt.date(y, m, day)
+        if depart.isoformat() < today:
+            continue
+        price = random.gauss(base, base * 0.08) * (0.6 if random.random() < 0.03 else 1)
+        rows.append({"depart": depart.isoformat(),
+                     "return": (depart + dt.timedelta(days=p["stay_min"] + 1)).isoformat(),
+                     "price": int(price), "airlines": "測試航空", "stops": random.choice([0, 1]),
+                     "airports": f"TPE-{p['dest']}", "link": ""})
+    return rows
+
+
+def google_flights_url(p: dict, depart: str, ret: str) -> str:
+    """Google Flights 連結：可以在那裡加行李、確認實際價格。"""
+    q = f"Flights from {p['origin']} to {p['dest']} on {depart} through {ret}"
+    return "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=" + urllib.parse.quote(q)
 
 
 # ---------------------------------------------------------------- 資料存取
@@ -167,6 +191,7 @@ def read_history() -> list[dict]:
     for r in rows:
         r["price"] = int(r["price"])
         r["stops"] = int(r["stops"] or 0)
+        r.setdefault("airports", "")
     return rows
 
 
@@ -178,7 +203,7 @@ def append_history(rows: list[dict]) -> None:
         if new_file:
             w.writeheader()
         for r in rows:
-            w.writerow({k: r[k] for k in CSV_FIELDS})
+            w.writerow({k: r.get(k, "") for k in CSV_FIELDS})
 
 
 def load_state() -> dict:
@@ -286,7 +311,7 @@ def build_summary(cfg, points, history, state, now) -> dict:
         latest = {}
         for r in rows:
             if r["depart"] >= today:
-                latest[(r["depart"], r["return"])] = r
+                latest[r["depart"]] = r
         calendar = sorted(latest.values(), key=lambda r: r["depart"])
         # 每天查到的最低價（長期趨勢）
         daily = {}
@@ -295,14 +320,15 @@ def build_summary(cfg, points, history, state, now) -> dict:
             daily[day] = min(daily.get(day, r["price"]), r["price"])
         best = min(calendar, key=lambda r: r["price"]) if calendar else None
         out.append({
-            **{key: p[key] for key in ("id", "name", "dest", "out_from", "back_to", "trip")},
+            "id": p["id"], "name": p["name"], "dest": p["dest"], "out_from": p["origin"],
+            "back_to": p["origin"], "trip": "round-trip",
             "target_price": p["target_price"],
             "n": st["n"],
             "mean": round(st["mean"]) if st["mean"] is not None else None,
             "sd": round(st["sd"]) if st["sd"] is not None else None,
             "threshold": round(th) if th is not None else None,
             "ready": st["n"] >= acfg.get("min_samples", 30),
-            "best": best and {**best, "url": flights_url(cfg, p, best["depart"], best["return"])},
+            "best": best and {**best, "url": google_flights_url(p, best["depart"], best["return"])},
             "calendar": [{"depart": r["depart"], "return": r["return"], "price": r["price"],
                           "airlines": r["airlines"], "stops": r["stops"],
                           "checked_at": r["checked_at"]} for r in calendar],
@@ -325,85 +351,95 @@ def run(fake: bool = False) -> int:
     acfg = cfg["alert"]
     k = acfg.get("sd_multiplier", 2)
     now = dt.datetime.now(TZ).replace(microsecond=0)
+    today = now.date().isoformat()
+    min_depart = (now.date() + dt.timedelta(days=cfg["dates"].get("min_days_ahead", 7))).isoformat()
     points = build_points(cfg)
     tasks = build_tasks(cfg, points, now.date())
     state = load_state()
     history = read_history()
 
     batch, state["cursor"] = pick_batch(
-        tasks, state.get("cursor", 0), cfg.get("max_queries_per_run", 60))
-    print(f"共 {len(points)} 個監控點、{len(tasks)} 個日期組合，這次查 {len(batch)} 筆")
+        tasks, state.get("cursor", 0), cfg.get("max_queries_per_run", 100))
+    print(f"共 {len(points)} 個監控點、{len(tasks)} 個月份查詢，這次查 {len(batch)} 筆")
 
     # 用「這次之前」的歷史當基準
     since = (now - dt.timedelta(days=acfg.get("history_days", 365))).isoformat()
     stats = {p["id"]: point_stats(history, p["id"], since) for p in points}
-    last_seen = {}
-    for r in history:
-        last_seen[(r["point"], r["depart"], r["return"])] = r["price"]
+    last_seen = {(r["point"], r["depart"]): r["price"] for r in history}
 
     new_rows, alerts, errors, ok = [], [], 0, 0
-    getter = fake_price if fake else fetch_price
-    delay = 0 if fake else cfg.get("seconds_between_queries", 3)
+    getter = fake_month if fake else fetch_month
+    delay = 0 if fake else cfg.get("seconds_between_queries", 1)
 
-    for i, (p, depart, ret) in enumerate(batch):
+    for i, (p, month) in enumerate(batch):
         if i and delay:
-            time.sleep(delay + random.uniform(0, 1.5))
-        label = f"{p['out_from']}→{p['dest']}→{p['back_to']} {depart}~{ret}"
+            time.sleep(delay)
+        label = f"{p['origin']}⇄{p['dest']} {month}"
         try:
-            res = getter(cfg, p, depart, ret)
+            trips = getter(cfg, p, month, today)
         except Exception as e:
             errors += 1
-            print(f"  ✗ {label}：{type(e).__name__}: {str(e)[:120]}")
+            print(f"  ✗ {label}：{type(e).__name__}: {str(e)[:160]}")
             if ok == 0 and errors >= 5:
                 print("  前 5 筆全部失敗，這次先停止。")
                 break
             continue
         ok += 1
-        if res is None:
-            print(f"  - {label}：查無航班")
+        trips = [t for t in trips if t["depart"] >= min_depart]
+        if not trips:
+            print(f"  - {label}：沒有符合條件的票價")
             continue
-
-        price = res["price"]
-        row = {"checked_at": now.isoformat(), "point": p["id"], "depart": depart,
-               "return": ret, **res}
-        new_rows.append(row)
-
+        cheapest = min(t["price"] for t in trips)
         st = stats[p["id"]]
         th = threshold(st, k)
-        prev = last_seen.get((p["id"], depart, ret))
-        reasons = []
-        if th is not None and st["n"] >= acfg.get("min_samples", 30) and price < th:
-            reasons.append(f"低於平均 {fmt(st['mean'])} − {k}σ（門檻 {fmt(th)}）")
-        if p["target_price"] and price <= p["target_price"]:
-            reasons.append(f"低於你設定的目標價 {fmt(p['target_price'])}")
-        mark = "🔥" if reasons else "✓"
-        print(f"  {mark} {label}：{fmt(price)}")
-
-        key = f"{p['id']}|{depart}|{ret}"
-        if reasons and should_alert(state, key, price, now, acfg):
-            alerts.append({"p": p, "row": row, "reasons": reasons, "prev": prev,
-                           "mean": st["mean"], "key": key})
+        hot = 0
+        for t in trips:
+            row = {"checked_at": now.isoformat(), "point": p["id"], **t}
+            new_rows.append(row)
+            price = t["price"]
+            reasons = []
+            if th is not None and st["n"] >= acfg.get("min_samples", 30) and price < th:
+                reasons.append(f"低於平均 {fmt(st['mean'])} − {k}σ（門檻 {fmt(th)}）")
+            if p["target_price"] and price <= p["target_price"]:
+                reasons.append(f"低於你設定的目標價 {fmt(p['target_price'])}")
+            key = f"{p['id']}|{t['depart']}"
+            if reasons:
+                hot += 1
+                if should_alert(state, key, price, now, acfg):
+                    alerts.append({"p": p, "row": row, "reasons": reasons, "key": key,
+                                   "prev": last_seen.get((p["id"], t["depart"])),
+                                   "mean": st["mean"]})
+        print(f"  {'🔥' if hot else '✓'} {label}：{len(trips)} 天有票價，最低 {fmt(cheapest)}")
 
     append_history(new_rows)
     history.extend(new_rows)
 
-    cur = cfg.get("currency", "TWD")
+    # 同一條路線一次最多通知 3 筆最便宜的，避免手機被洗版
+    alerts.sort(key=lambda a: a["row"]["price"])
+    per_point: dict[str, int] = {}
+    chosen = []
     for a in alerts:
+        n = per_point.get(a["p"]["id"], 0)
+        if n < 3:
+            chosen.append(a)
+            per_point[a["p"]["id"]] = n + 1
+
+    cur = cfg.get("currency", "TWD")
+    for a in chosen:
         p, row = a["p"], a["row"]
-        trip = "來回" if p["trip"] == "round-trip" else f"{p['out_from']}去 {p['back_to']}回"
         title = f"✈️ {p['name']} {cur} {fmt(row['price'])} 特價！"
         lines = [
-            f"{p['out_from']} → {p['dest']} → {p['back_to']}（{trip}）",
+            f"台北 ⇄ {p['name']}（{row['airports'] or p['origin'] + '-' + p['dest']}，來回）",
             f"出發 {row['depart']}，回程 {row['return']}",
-            f"{row['airlines'] or '航空公司未知'}・{'直飛' if row['stops'] == 0 else str(row['stops']) + ' 次轉機'}",
+            f"{row['airlines'] or '航空公司未知'}・{'直飛' if row['stops'] == 0 else '最多 ' + str(row['stops']) + ' 次轉機'}",
         ]
         if a["mean"]:
-            pct = (1 - row["price"] / a["mean"]) * 100
-            lines.append(f"比平均便宜 {pct:.0f}%")
+            lines.append(f"比平均便宜 {(1 - row['price'] / a['mean']) * 100:.0f}%")
         if a["prev"] is not None and a["prev"] != row["price"]:
             lines.append(f"較上次 {row['price'] - a['prev']:+,}")
         lines += a["reasons"]
-        url = flights_url(cfg, p, row["depart"], row["return"])
+        lines.append("※ 票價不含托運行李，點開到 Google Flights 可加行李確認")
+        url = google_flights_url(p, row["depart"], row["return"])
         sent = notify(title, "\n".join(lines), url)
         print(f"🔔 {title} → {', '.join(sent) or '未發送'}")
         state["alerted"][a["key"]] = {"price": row["price"], "at": now.isoformat()}
@@ -414,25 +450,44 @@ def run(fake: bool = False) -> int:
         })
 
     # 清掉已經出發的通知紀錄
-    today = now.date().isoformat()
     state["alerted"] = {key: v for key, v in state["alerted"].items()
                         if key.split("|")[1] >= today}
     state["alerts"] = state.get("alerts", [])[-200:]
     state["last_run"] = {"at": now.isoformat(), "queried": len(batch), "ok": ok,
-                         "errors": errors, "alerts": len(alerts)}
+                         "errors": errors, "alerts": len(chosen)}
     save_json(STATE, state)
     save_json(SUMMARY, build_summary(cfg, points, history, state, now))
 
-    print(f"完成：成功 {ok}、失敗 {errors}、通知 {len(alerts)}")
+    print(f"完成：成功 {ok}、失敗 {errors}、新價格 {len(new_rows)} 筆、通知 {len(chosen)}")
     if batch and ok == 0:
-        print("❌ 全部查詢都失敗，可能被 Google 擋了或網頁格式改了。")
+        print("❌ 全部查詢都失敗，請檢查 TRAVELPAYOUTS_TOKEN 是否正確。")
         return 1
+    return 0
+
+
+def probe() -> int:
+    """印出一個月份的原始回應（前幾筆），確認 API 和 Token 正常。"""
+    cfg = load_config()
+    p = build_points(cfg)[0]
+    month = (dt.date.today() + dt.timedelta(days=40)).strftime("%Y-%m")
+    res = api_get({"origin": p["origin"], "destination": p["dest"], "departure_at": month,
+                   "one_way": "false", "unique": "false", "sorting": "price",
+                   "currency": cfg.get("currency", "TWD").lower(), "limit": 1000})
+    data = res.get("data") or []
+    print("success:", res.get("success"), "currency:", res.get("currency"), "筆數:", len(data))
+    for t in data[:5]:
+        print(json.dumps(t, ensure_ascii=False))
+    trips = fetch_month(cfg, p, month, dt.date.today().isoformat())
+    print(f"符合條件（{p['stay_min']}~{p['stay_max']} 天、轉機 ≤ {p['max_stops']}）的出發日：{len(trips)}")
+    for t in trips[:5]:
+        print(" ", t)
     return 0
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--test-notify", action="store_true", help="只發一則測試通知")
+    ap.add_argument("--probe", action="store_true", help="印出 API 回傳的樣子")
     ap.add_argument("--fake", action="store_true", help="用假價格測試（不連網）")
     args = ap.parse_args()
     if args.test_notify:
@@ -440,6 +495,8 @@ def main() -> int:
                       "https://www.google.com/travel/flights")
         print("已發送：" + (", ".join(sent) or "沒有任何管道"))
         return 0 if sent else 1
+    if args.probe:
+        return probe()
     return run(fake=args.fake)
 
 
