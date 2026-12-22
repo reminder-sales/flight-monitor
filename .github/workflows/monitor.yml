@@ -53,7 +53,7 @@ jobs:
             echo "沒有新資料"
           else
             git commit -m "更新機票價格 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
-            git pull --rebase
+            git pull --rebase --autostash
             git push
           fi
 

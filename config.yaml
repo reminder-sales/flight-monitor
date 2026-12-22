@@ -30,39 +30,50 @@ destinations:
   # ---- 日本 ----
   - name: 東京
     airport: TYO       # 羽田 + 成田
+    region: 日本
   - name: 大阪
     airport: OSA       # 關西 + 伊丹
+    region: 日本
   - name: 名古屋
     airport: NGO       # 中部
+    region: 日本
   - name: 沖繩
     airport: OKA       # 那霸
+    region: 日本
 
   # ---- 東南亞 ----
   - name: 曼谷
     airport: BKK       # 蘇凡納布 + 廊曼
+    region: 東南亞
   - name: 吉隆坡
     airport: KUL
+    region: 東南亞
 
   # ---- 澳洲 ----
   - name: 雪梨
     airport: SYD
+    region: 紐澳
     stay_days: [5, 14]
   - name: 墨爾本
     airport: MEL
+    region: 紐澳
     stay_days: [5, 14]
 
   # ---- 紐西蘭 ----
   - name: 奧克蘭
     airport: AKL
+    region: 紐澳
     stay_days: [5, 14]
 
   # ---- 歐洲（可轉機） ----
   - name: 倫敦
     airport: LON
+    region: 歐洲
     max_stops: 2
     stay_days: [7, 14]
   - name: 巴黎
     airport: PAR
+    region: 歐洲
     max_stops: 2
     stay_days: [7, 14]
 
@@ -86,9 +97,11 @@ alert:
 #   觸發特價時先用 Google 即時價確認，寫進通知裡
 #   平常每次執行輪流抽查幾條路線的最低價那天，顯示在網頁上
 serpapi:
-  monthly_budget: 220      # 每月最多用幾次
-  checks_per_run: 3        # 每次抽查幾條路線（一天兩次 × 3 ≈ 每月 180 次）
-  reserve_for_alerts: 30   # 留給特價通知確認用的次數
+  monthly_budget: 220         # 每月最多用幾次
+  checks_per_run: 3           # 每次抽查幾條路線（一天兩次 × 3 ≈ 每月 180 次）
+  reserve_for_alerts: 30      # 留給特價通知確認用的次數
+  skip_sold_out: true         # Google 即時價明顯比較貴（疑似已賣完）時，直接不通知
+  sold_out_threshold_pct: 15  # 貴超過幾 % 算疑似已賣完
 
 # 每次執行最多查幾筆（一筆 = 一條路線的一個月份）。
 # 11 個目的地 × 13 個月 = 143 筆，每次都能全部查完。

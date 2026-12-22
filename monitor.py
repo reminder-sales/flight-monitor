@@ -43,7 +43,7 @@ TZ = dt.timezone(dt.timedelta(hours=8))  # 台灣時間
 API = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
 
 CSV_FIELDS = [
-    "checked_at", "point", "depart", "return", "price", "airlines", "stops", "airports",
+    "checked_at", "point", "depart", "return", "price", "airlines", "stops", "airports", "link",
 ]
 
 AIRLINES = {
@@ -133,6 +133,7 @@ def build_points(cfg: dict) -> list[dict]:
                 "stay_min": min(stay),
                 "stay_max": max(stay),
                 "target_price": d.get("target_price"),
+                "region": d.get("region", ""),
             })
     return points
 
@@ -232,7 +233,7 @@ def fetch_extra(name: str, p: dict, month: str, cur: str) -> list[dict]:
                    "beginning_of_period": month + "-01", "one_way": "false", "currency": cur,
                    "show_to_affiliates": "false", "limit": 1000},
         "grouped": {"origin": o, "destination": d, "departure_at": month, "group_by": "departure_at",
-                    "return_at": month, "currency": cur,
+                    "currency": cur,
                     "direct": "true" if p["max_stops"] == 0 else "false"},
     }[name]
     res = api_get(params, EXTRA_SOURCES[name])
@@ -346,6 +347,14 @@ def google_flights_url(p: dict, depart: str, ret: str) -> str:
 
 # ---------------------------------------------------------------- 資料存取
 
+def csv_needs_upgrade() -> bool:
+    if not PRICES.exists():
+        return False
+    with open(PRICES, encoding="utf-8", newline="") as f:
+        header = next(csv.reader(f), [])
+    return header != CSV_FIELDS
+
+
 def read_history() -> list[dict]:
     if not PRICES.exists():
         return []
@@ -354,11 +363,23 @@ def read_history() -> list[dict]:
     for r in rows:
         r["price"] = int(r["price"])
         r["stops"] = int(r["stops"] or 0)
-        r.setdefault("airports", "")
+        r["airports"] = r.get("airports") or ""
+        r["link"] = r.get("link") or ""
     return rows
 
 
+def save_history(rows: list[dict]) -> None:
+    DATA.mkdir(exist_ok=True)
+    with open(PRICES, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r.get(k, "") for k in CSV_FIELDS})
+
+
 def append_history(rows: list[dict]) -> None:
+    if not rows:
+        return
     DATA.mkdir(exist_ok=True)
     new_file = not PRICES.exists()
     with open(PRICES, "a", encoding="utf-8", newline="") as f:
@@ -384,7 +405,7 @@ def save_json(path: Path, obj) -> None:
 
 def point_stats(history: list[dict], point_id: str, since: str) -> dict:
     """同一天查到同一個出發日＋回程日的票只算一次（取最低價），
-    避免早晚兩次查到同一張票被算成兩筆。"""
+    並自動排除過年／連假等極端高價，避免把平均與標準差拉歪。"""
     uniq: dict[tuple, int] = {}
     for r in history:
         if r["point"] == point_id and r["checked_at"] >= since:
@@ -392,9 +413,24 @@ def point_stats(history: list[dict], point_id: str, since: str) -> dict:
             uniq[key] = min(uniq.get(key, r["price"]), r["price"])
     prices = list(uniq.values())
     n = len(prices)
+    hist_min = min(prices) if prices else None
     if n < 2:
-        return {"n": n, "mean": prices[0] if prices else None, "sd": None}
-    return {"n": n, "mean": statistics.fmean(prices), "sd": statistics.stdev(prices)}
+        return {"n": n, "mean": prices[0] if prices else None, "sd": None, "hist_min": hist_min}
+    stat_prices = prices
+    if n >= 20:
+        s = sorted(prices)
+        q1 = s[n // 4]
+        q3 = s[(n * 3) // 4]
+        cap = q3 + 1.5 * (q3 - q1)
+        trimmed = [x for x in s if x <= cap]
+        if len(trimmed) >= 10:
+            stat_prices = trimmed
+    return {
+        "n": n,
+        "mean": statistics.fmean(stat_prices),
+        "sd": statistics.stdev(stat_prices),
+        "hist_min": hist_min,
+    }
 
 
 def threshold(stats: dict, k: float) -> float | None:
@@ -536,14 +572,16 @@ def build_summary(cfg, points, history, state, now) -> dict:
         out.append({
             "id": p["id"], "name": p["name"], "dest": p["dest"], "out_from": p["origin"],
             "back_to": p["origin"], "trip": "round-trip",
+            "region": p.get("region", ""),
             "target_price": p["target_price"],
             "n": st["n"],
             "mean": round(st["mean"]) if st["mean"] is not None else None,
             "sd": round(st["sd"]) if st["sd"] is not None else None,
+            "hist_min": st["hist_min"],
             "threshold": round(th) if th is not None else None,
             "ready": st["n"] >= acfg.get("min_samples", 30),
             "best": best and {**best, "url": google_flights_url(p, best["depart"], best["return"]),
-                              "aviasales": aviasales_url(p, best["depart"], best["return"])},
+                              "aviasales": aviasales_url(p, best["depart"], best["return"], best.get("link", ""))},
             "calendar": [{"depart": r["depart"], "return": r["return"], "price": r["price"],
                           "airlines": r["airlines"], "stops": r["stops"],
                           "checked_at": r["checked_at"]} for r in calendar],
@@ -723,8 +761,16 @@ def run(fake: bool = False) -> int:
                                    "mean": st["mean"]})
         print(f"  {'🔥' if hot else '✓'} {label}：{len(trips)} 天有票價，最低 {fmt(cheapest)}")
 
-    append_history(new_rows)
     history.extend(new_rows)
+    kept_history = [r for r in history if r["checked_at"] >= since]
+    pruned = len(history) - len(kept_history)
+    if pruned > 0 or csv_needs_upgrade():
+        save_history(kept_history)
+        if pruned > 0:
+            print(f"  🧹 已自動清理 {pruned} 筆超過 {acfg.get('history_days', 365)} 天的舊紀錄")
+    else:
+        append_history(new_rows)
+    history = kept_history
 
     # 同一條路線一次最多通知 3 筆最便宜的，避免手機被洗版
     alerts.sort(key=lambda a: a["row"]["price"])
@@ -740,6 +786,8 @@ def run(fake: bool = False) -> int:
     scfg = cfg.get("serpapi") or {}
     budget = serp_budget(cfg, state, now)
     limit = scfg.get("monthly_budget", 220)
+    skip_sold_out = scfg.get("skip_sold_out", True)
+    sold_out_pct = scfg.get("sold_out_threshold_pct", 15)
     outbox = []
     for a in chosen:
         p, row = a["p"], a["row"]
@@ -749,7 +797,15 @@ def run(fake: bool = False) -> int:
             if g is not None:
                 budget["used"] += 1
                 if g.get("price"):
+                    state.setdefault("google", {})[p["id"]] = {
+                        **g, "depart": row["depart"], "return": row["return"],
+                        "cache_price": row["price"], "checked_at": now.isoformat(timespec="minutes"),
+                    }
                     save_google({"checked_at": now.isoformat(), "point": p["id"], **row, **g})
+        sold_out = bool(g and g.get("price") and g["price"] > row["price"] * (1 + sold_out_pct / 100))
+        if sold_out and skip_sold_out:
+            print(f"  ⏭️ 略過 {p['name']} {row['depart']}（快取價 {fmt(row['price'])}，Google 即時價 {fmt(g['price'])}，疑似已賣完）")
+            continue
         title = f"✈️ {p['name']} {cur} {fmt(row['price'])} 特價！"
         lines = [
             f"台北 ⇄ {p['name']}（{row['airports'] or p['origin'] + '-' + p['dest']}，來回）",
@@ -765,7 +821,7 @@ def run(fake: bool = False) -> int:
         gl = google_line(g)
         if gl:
             lines.append(gl)
-            if g["price"] > row["price"] * 1.15:
+            if sold_out:
                 lines.append("⚠️ Google 即時價比較高，這個特價可能已經賣完")
         lines.append("※ 票價不含托運行李，可到 Google Flights 加行李確認")
         url = google_flights_url(p, row["depart"], row["return"])

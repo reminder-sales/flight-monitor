@@ -45,6 +45,11 @@
   .chip.deal { background: var(--good-bg); color: var(--good); font-weight: 600; }
   .chip.wait { background: var(--warn-bg); color: var(--warn-ink); }
   .chip.ok { color: var(--ink-2); border: 1px solid var(--line); }
+  .chip.low { background: var(--series-soft); color: var(--series); font-weight: 600; margin-left: 6px; font-size: 11px; padding: 1px 7px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .filters button { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+                    border-radius: 99px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
   .detail { padding: 8px 4px 4px; }
   .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
   .seg button { border: 0; background: none; color: var(--ink-2); padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
@@ -102,6 +107,7 @@
 
   <h2>各路線</h2>
   <div class="sub" style="margin:-6px 0 12px">價格低於「門檻」＝ 平均 − <span id="k">2</span> 個標準差，就會推播通知。點一條路線看價格走勢。</div>
+  <div class="filters" id="filters" role="group" aria-label="篩選路線"></div>
   <div id="dests"></div>
 
   <footer>
@@ -117,6 +123,15 @@ const fmt = n => n == null ? "—" : Math.round(n).toLocaleString("zh-TW");
 const md = s => { const [, m, d] = s.split("-"); return `${+m}/${+d}`; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let DATA;
+let activeFilter = "全部";
+const REGION_FALLBACK = {
+  TYO: "日本", OSA: "日本", NGO: "日本", OKA: "日本", FUK: "日本", SPK: "日本",
+  BKK: "東南亞", KUL: "東南亞",
+  SYD: "紐澳", MEL: "紐澳", AKL: "紐澳",
+  LON: "歐洲", PAR: "歐洲",
+};
+const regionOf = p => p.region || REGION_FALLBACK[p.dest] || "";
+const isHistLow = p => p.best?.price != null && p.hist_min != null && p.n >= 2 && p.best.price <= p.hist_min;
 
 fetch("data/summary.json?" + Date.now()).then(r => {
   if (!r.ok) throw new Error(r.status);
@@ -140,6 +155,61 @@ function status(p) {
   return ["ok", "正常"];
 }
 
+function renderFilters() {
+  const d = DATA;
+  const regions = [...new Set(d.points.map(regionOf).filter(Boolean))];
+  const dealCount = d.points.filter(p => status(p)[0] === "deal").length;
+  const opts = ["全部", ...(dealCount ? [`特價`] : ["特價"]), ...regions];
+  $("#filters").innerHTML = opts.map(opt => {
+    const label = opt === "特價" && dealCount ? `只看特價 (${dealCount})` : opt === "特價" ? "只看特價" : opt;
+    return `<button type="button" data-filter="${esc(opt)}" aria-pressed="${String(activeFilter === opt)}">${esc(label)}</button>`;
+  }).join("");
+  $("#filters").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    activeFilter = btn.dataset.filter;
+    renderFilters();
+    renderDests();
+  }));
+}
+
+function renderDests() {
+  const d = DATA;
+  const filtered = d.points.filter(p => {
+    if (activeFilter === "全部") return true;
+    if (activeFilter === "特價") return status(p)[0] === "deal";
+    return regionOf(p) === activeFilter;
+  });
+  if (!filtered.length) {
+    $("#dests").innerHTML = '<div class="card"><div class="empty">這個分類目前沒有符合的路線。</div></div>';
+    return;
+  }
+  const byDest = {};
+  for (const p of filtered) (byDest[p.name] ??= []).push(p);
+  $("#dests").innerHTML = Object.entries(byDest).map(([name, ps]) => `
+    <div class="card">
+      <div class="dest-head"><b>${esc(name)}</b><span class="sub">${esc(ps[0].dest)}${regionOf(ps[0]) ? "・" + esc(regionOf(ps[0])) : ""}</span></div>
+      <div class="rows">${ps.map(p => {
+        const [cls, txt] = status(p);
+        const lowBadge = isHistLow(p) ? '<span class="chip low">歷史最低</span>' : "";
+        return `
+        <button class="row" aria-expanded="false" data-id="${p.id}">
+          <span class="route">${routeLabel(p)}<small>${tripLabel(p)}</small></span>
+          <span class="num">${fmt(p.best?.price)}${lowBadge}<small>${p.best ? "最低・" + md(p.best.depart) + " 出發" + (p.best.airlines ? "・" + esc(p.best.airlines) : "") : "尚無資料"}</small></span>
+          <span class="num hide-sm">${fmt(p.threshold)}<small>門檻（平均 ${fmt(p.mean)}）</small></span>
+          <span class="chip ${cls}">${txt}</span>
+        </button>
+        <div class="detail" hidden data-detail="${p.id}"></div>`;
+      }).join("")}</div>
+    </div>`).join("");
+
+  document.querySelectorAll(".row").forEach(btn => btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!open));
+    const box = $(`[data-detail="${btn.dataset.id}"]`);
+    box.hidden = open;
+    if (!open && !box.dataset.ready) { renderDetail(box, d.points.find(p => p.id === btn.dataset.id)); box.dataset.ready = 1; }
+  }));
+}
+
 function render() {
   const d = DATA;
   $("#k").textContent = d.sd_multiplier;
@@ -161,31 +231,8 @@ function render() {
       <div class="num" style="text-align:right"><b>${fmt(a.price)}</b><br><a href="${esc(a.url)}" target="_blank" rel="noopener">Google Flights</a>${a.aviasales ? `<br><a href="${esc(a.aviasales)}" target="_blank" rel="noopener">Aviasales</a><br><span class="sub">（英文介面）</span>` : ""}</div>
     </div>`).join("") : '<div class="empty">還沒有特價。價格夠低時會推播到你的手機。</div>';
 
-  const byDest = {};
-  for (const p of d.points) (byDest[p.name] ??= []).push(p);
-  $("#dests").innerHTML = Object.entries(byDest).map(([name, ps]) => `
-    <div class="card">
-      <div class="dest-head"><b>${esc(name)}</b><span class="sub">${esc(ps[0].dest)}</span></div>
-      <div class="rows">${ps.map(p => {
-        const [cls, txt] = status(p);
-        return `
-        <button class="row" aria-expanded="false" data-id="${p.id}">
-          <span class="route">${routeLabel(p)}<small>${tripLabel(p)}</small></span>
-          <span class="num">${fmt(p.best?.price)}<small>${p.best ? "最低・" + md(p.best.depart) + " 出發" + (p.best.airlines ? "・" + esc(p.best.airlines) : "") : "尚無資料"}</small></span>
-          <span class="num hide-sm">${fmt(p.threshold)}<small>門檻（平均 ${fmt(p.mean)}）</small></span>
-          <span class="chip ${cls}">${txt}</span>
-        </button>
-        <div class="detail" hidden data-detail="${p.id}"></div>`;
-      }).join("")}</div>
-    </div>`).join("");
-
-  document.querySelectorAll(".row").forEach(btn => btn.addEventListener("click", () => {
-    const open = btn.getAttribute("aria-expanded") === "true";
-    btn.setAttribute("aria-expanded", String(!open));
-    const box = $(`[data-detail="${btn.dataset.id}"]`);
-    box.hidden = open;
-    if (!open && !box.dataset.ready) { renderDetail(box, d.points.find(p => p.id === btn.dataset.id)); box.dataset.ready = 1; }
-  }));
+  renderFilters();
+  renderDests();
   focusFromHash();
 }
 
@@ -193,6 +240,11 @@ function render() {
 function focusFromHash() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return;
+  if (activeFilter !== "全部") {
+    activeFilter = "全部";
+    renderFilters();
+    renderDests();
+  }
   const btn = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
   if (!btn) return;
   document.querySelectorAll(".row.focus").forEach(b => b.classList.remove("focus"));
