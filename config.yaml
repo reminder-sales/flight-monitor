@@ -34,6 +34,8 @@ destinations:
     airport: OSA       # 關西 + 伊丹
   - name: 名古屋
     airport: NGO       # 中部
+  - name: 沖繩
+    airport: OKA       # 那霸
 
   # ---- 東南亞 ----
   - name: 曼谷
@@ -47,6 +49,11 @@ destinations:
     stay_days: [5, 14]
   - name: 墨爾本
     airport: MEL
+    stay_days: [5, 14]
+
+  # ---- 紐西蘭 ----
+  - name: 奧克蘭
+    airport: AKL
     stay_days: [5, 14]
 
   # ---- 歐洲（可轉機） ----
@@ -75,7 +82,7 @@ alert:
   renotify_after_days: 7 # 或隔幾天後還是這麼便宜，再提醒一次
 
 # 每次執行最多查幾筆（一筆 = 一條路線的一個月份）。
-# 9 個目的地 × 13 個月 = 117 筆，每次都能全部查完。
+# 11 個目的地 × 13 個月 = 143 筆，每次都能全部查完。
 max_queries_per_run: 150
 seconds_between_queries: 1
 
