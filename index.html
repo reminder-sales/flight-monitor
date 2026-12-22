@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>機票監控</title>
+<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.setAttribute("data-cmp-ab","2");
+      script.src = 'https://emrldtp.com/NjIxODUw.js?t=621850';
+      document.head.appendChild(script);
+  })();
+</script>
 <style>
   :root {
     --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
@@ -74,6 +83,11 @@
   .link-ref:hover { color: var(--ink); }
   .alert-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 4px; }
   .alert-actions .btn-book { padding: 3px 10px; font-size: 12px; }
+  .extras { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin: 4px 0 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12px; }
+  .chip-link { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 99px;
+               border: 1px solid var(--line); background: var(--page); color: var(--ink);
+               text-decoration: none; white-space: nowrap; font-size: 12px; }
+  .chip-link:hover { border-color: var(--series); color: var(--series); }
   a { color: var(--series); }
   details summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; }
@@ -150,7 +164,7 @@
   <footer>
     價格資料來源：Aviasales（Travelpayouts）、Trip.com、Kiwi.com；即時價抽查：Google Flights。<br>
     價格僅供參考，不含托運行李，實際價格與名額以訂票網站當下為準。<br>
-    部分訂票連結含推薦碼，透過連結訂票時網站主可能獲得佣金，不影響你的價格。
+    部分訂票與旅遊連結含推薦碼，透過連結下單時網站主可能獲得佣金，不影響你的價格。
   </footer>
 </main>
 
@@ -306,7 +320,20 @@ function focusFromHash() {
 }
 window.addEventListener("hashchange", () => DATA && focusFromHash());
 
+const YESIM_COUNTRY = {
+  TYO: ["日本", "japan"], OSA: ["日本", "japan"], NGO: ["日本", "japan"], OKA: ["日本", "japan"],
+  FUK: ["日本", "japan"], SPK: ["日本", "japan"],
+  BKK: ["泰國", "thailand"], KUL: ["馬來西亞", "malaysia"],
+  SYD: ["澳洲", "australia"], MEL: ["澳洲", "australia"], AKL: ["紐西蘭", "new-zealand"],
+  LON: ["英國", "united-kingdom"], PAR: ["法國", "france"],
+};
+
 function renderDetail(box, p) {
+  const qName = encodeURIComponent(p.name);
+  const klookUrl = `https://www.klook.com/zh-TW/search/result/?query=${qName}`;
+  const kkdayUrl = `https://www.kkday.com/zh-tw/product/productlist/${qName}`;
+  const yesim = YESIM_COUNTRY[p.dest];
+  const yesimUrl = yesim ? `https://yesim.app/country/${yesim[1]}/` : "";
   box.innerHTML = `
     <div class="seg" role="group">
       <button aria-pressed="true" data-mode="calendar">依出發日</button>
@@ -319,6 +346,12 @@ function renderDetail(box, p) {
       ${p.best?.aviasales ? `<a class="btn-book${p.best?.trip ? " alt" : ""}" href="${esc(p.best.aviasales)}" target="_blank" rel="noopener">${p.best?.trip ? "Aviasales 比價 ↗" : "立即比價訂票 ↗"}</a>` : ""}
       ${p.best ? `<a class="link-ref" href="${esc(p.best.url)}" target="_blank" rel="noopener">Google Flights 參考 ↗</a>` : ""}
       <span class="sub">共 ${p.n} 筆價格・標準差 ${fmt(p.sd)}</span>
+    </div>
+    <div class="extras">
+      <span class="sub">出發順便準備：</span>
+      <a class="chip-link" href="${klookUrl}" target="_blank" rel="noopener">🎟️ ${esc(p.name)}門票・交通（Klook）↗</a>
+      <a class="chip-link" href="${kkdayUrl}" target="_blank" rel="noopener">🗺️ ${esc(p.name)}行程（KKday）↗</a>
+      ${yesimUrl ? `<a class="chip-link" href="${yesimUrl}" target="_blank" rel="noopener">📱 ${esc(yesim[0])}上網卡 eSIM（Yesim）↗</a>` : ""}
     </div>
     <details><summary>表格檢視</summary><div class="tbl"></div></details>`;
   const draw = mode => {

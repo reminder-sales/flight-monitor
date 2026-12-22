@@ -15,7 +15,7 @@ aviasales_marker: "826825"
 # 方式二（直接申請 Trip.com 官方聯盟 tw.trip.com/partners）：
 #   填上 alliance_id（聯盟編號）與 sid（網站編號）
 affiliates:
-  travelpayouts_trs: ""
+  travelpayouts_trs: "621850"
   enable_trip_com: false
   trip_com:
     alliance_id: ""
