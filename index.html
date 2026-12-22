@@ -105,7 +105,7 @@
   <div id="dests"></div>
 
   <footer>
-    價格資料來源：Aviasales（Travelpayouts）。<br>
+    價格資料來源：Aviasales（Travelpayouts）；即時價抽查：Google Flights（經 SerpApi）。<br>
     價格為其他使用者近幾天搜尋到的快取資料，不含托運行李，僅供參考，實際價格以訂票網站為準。<br>
     Aviasales 連結含推薦碼，透過連結訂票時網站主可能獲得佣金，不影響你的價格。
   </footer>
@@ -211,6 +211,7 @@ function renderDetail(box, p) {
       <button aria-pressed="false" data-mode="daily">長期趨勢（每天最低）</button>
     </div>
     <div class="chart"></div>
+    ${p.google?.price ? `<p class="sub gnote">🔎 Google Flights 即時價（${md(p.google.checked_at.slice(0, 10))} 查，${md(p.google.depart)} 出發・${md(p.google.return)} 回）：<b>${fmt(p.google.price)}</b>${p.google.airlines ? "・" + esc(p.google.airlines) : ""}${p.google.level ? `・Google 判斷${esc(p.google.level)}` : ""}${p.google.typical?.length === 2 ? `（一般 ${fmt(p.google.typical[0])}–${fmt(p.google.typical[1])}）` : ""}</p>` : ""}
     <div class="links">
       ${p.best ? `<a href="${esc(p.best.url)}" target="_blank" rel="noopener">在 Google Flights 看最低價那天 ↗</a>` : ""}
       ${p.best?.aviasales ? `<a href="${esc(p.best.aviasales)}" target="_blank" rel="noopener">在 Aviasales 看（英文介面）↗</a>` : ""}

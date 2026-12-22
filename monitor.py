@@ -548,6 +548,7 @@ def build_summary(cfg, points, history, state, now) -> dict:
                           "airlines": r["airlines"], "stops": r["stops"],
                           "checked_at": r["checked_at"]} for r in calendar],
             "daily": [{"date": d, "min": v} for d, v in sorted(daily.items())],
+            "google": (state.get("google") or {}).get(p["id"]),
         })
     return {
         "generated_at": now.isoformat(timespec="minutes"),
@@ -558,6 +559,101 @@ def build_summary(cfg, points, history, state, now) -> dict:
         "alerts": state.get("alerts", [])[-30:][::-1],
         "ntfy": NTFY if NTFY["topic"] else None,
     }
+
+
+# ---------------------------------------------------------------- Google Flights 即時價（SerpApi，選用）
+
+SERPAPI = "https://serpapi.com/search.json"
+GOOGLE_CSV = DATA / "google.csv"
+# Google Flights 要機場代碼，城市代碼換成該城市的主要機場
+CITY_AIRPORTS = {
+    "TPE": "TPE,TSA", "TYO": "HND,NRT", "OSA": "KIX,ITM", "NGO": "NGO", "OKA": "OKA",
+    "BKK": "BKK,DMK", "KUL": "KUL", "SYD": "SYD", "MEL": "MEL", "AKL": "AKL",
+    "LON": "LHR,LGW,STN,LTN,LCY", "PAR": "CDG,ORY", "SPK": "CTS", "FUK": "FUK",
+    "ROM": "FCO,CIA", "MIL": "MXP,LIN,BGY",
+}
+LEVEL_ZH = {"low": "偏低", "typical": "正常", "high": "偏高"}
+
+
+def serp_budget(cfg: dict, state: dict, now: dt.datetime) -> dict:
+    """每月用量紀錄；換月自動歸零。"""
+    b = state.setdefault("serpapi", {})
+    month = now.strftime("%Y-%m")
+    if b.get("month") != month:
+        b.update({"month": month, "used": 0})
+    b.setdefault("cursor", 0)
+    return b
+
+
+def serp_check(cfg: dict, p: dict, depart: str, ret: str) -> dict | None:
+    """查 Google Flights 某個出發＋回程日期的即時最低價。沒設定 SERPAPI_KEY 就回傳 None。"""
+    key = os.environ.get("SERPAPI_KEY", "").strip()
+    if not key:
+        return None
+    stops = p["max_stops"]
+    params = {
+        "engine": "google_flights", "type": 1,
+        "departure_id": CITY_AIRPORTS.get(p["origin"], p["origin"]),
+        "arrival_id": CITY_AIRPORTS.get(p["dest"], p["dest"]),
+        "outbound_date": depart, "return_date": ret,
+        "currency": cfg.get("currency", "TWD"), "hl": "zh-TW", "gl": "tw",
+        "stops": {None: 0, 0: 1, 1: 2}.get(stops, 3), "api_key": key,
+    }
+    url = SERPAPI + "?" + urllib.parse.urlencode(params)
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r:
+            res = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        print(f"    （Google 即時價查詢失敗：HTTP {e.code} {e.read().decode('utf-8', 'replace')[:120]}）")
+        return None
+    except Exception as e:
+        print(f"    （Google 即時價查詢失敗：{str(e)[:120]}）")
+        return None
+    if res.get("error"):
+        print(f"    （Google 即時價：{str(res['error'])[:120]}）")
+        return {"price": None, "error": str(res["error"])[:120]}
+    flights = [f for f in (res.get("best_flights") or []) + (res.get("other_flights") or [])
+               if f.get("price")]
+    ins = res.get("price_insights") or {}
+    out = {"price": None, "airlines": "", "stops": None,
+           "level": LEVEL_ZH.get(ins.get("price_level"), ins.get("price_level") or ""),
+           "typical": ins.get("typical_price_range")}
+    if flights:
+        f = min(flights, key=lambda f: f["price"])
+        names = []
+        for leg in f.get("flights") or []:
+            n = leg.get("airline")
+            if n and n not in names:
+                names.append(n)
+        out.update({"price": int(f["price"]), "airlines": "、".join(names),
+                    "stops": len(f.get("layovers") or [])})
+    elif ins.get("lowest_price"):
+        out["price"] = int(ins["lowest_price"])
+    return out
+
+
+def google_line(g: dict | None) -> str | None:
+    if not g or not g.get("price"):
+        return None
+    s = f"Google Flights 即時價：{fmt(g['price'])}"
+    if g.get("airlines"):
+        s += f"（{g['airlines']}）"
+    if g.get("level"):
+        s += f"・Google 判斷{g['level']}"
+        if g.get("typical") and len(g["typical"]) == 2:
+            s += f"（一般 {fmt(g['typical'][0])}–{fmt(g['typical'][1])}）"
+    return s
+
+
+def save_google(row: dict) -> None:
+    DATA.mkdir(exist_ok=True)
+    fields = ["checked_at", "point", "depart", "return", "price", "airlines", "stops", "level"]
+    new_file = not GOOGLE_CSV.exists()
+    with open(GOOGLE_CSV, "a", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        if new_file:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in fields})
 
 
 # ---------------------------------------------------------------- 主程式
@@ -641,9 +737,19 @@ def run(fake: bool = False) -> int:
             per_point[a["p"]["id"]] = n + 1
 
     cur = cfg.get("currency", "TWD")
+    scfg = cfg.get("serpapi") or {}
+    budget = serp_budget(cfg, state, now)
+    limit = scfg.get("monthly_budget", 220)
     outbox = []
     for a in chosen:
         p, row = a["p"], a["row"]
+        g = None
+        if not fake and budget["used"] < limit:
+            g = serp_check(cfg, p, row["depart"], row["return"])
+            if g is not None:
+                budget["used"] += 1
+                if g.get("price"):
+                    save_google({"checked_at": now.isoformat(), "point": p["id"], **row, **g})
         title = f"✈️ {p['name']} {cur} {fmt(row['price'])} 特價！"
         lines = [
             f"台北 ⇄ {p['name']}（{row['airports'] or p['origin'] + '-' + p['dest']}，來回）",
@@ -656,6 +762,11 @@ def run(fake: bool = False) -> int:
         if a["prev"] is not None and a["prev"] != row["price"]:
             lines.append(f"較上次 {row['price'] - a['prev']:+,}")
         lines += a["reasons"]
+        gl = google_line(g)
+        if gl:
+            lines.append(gl)
+            if g["price"] > row["price"] * 1.15:
+                lines.append("⚠️ Google 即時價比較高，這個特價可能已經賣完")
         lines.append("※ 票價不含托運行李，可到 Google Flights 加行李確認")
         url = google_flights_url(p, row["depart"], row["return"])
         avia = aviasales_url(p, row["depart"], row["return"], row.get("link", ""))
@@ -668,6 +779,34 @@ def run(fake: bool = False) -> int:
             "depart": row["depart"], "return": row["return"], "price": row["price"],
             "airlines": row["airlines"], "url": url, "aviasales": avia,
         })
+
+    # 抽查：每次輪流挑幾條路線，用 Google Flights 即時價確認目前最低價那天
+    reserve = scfg.get("reserve_for_alerts", 30)
+    if not fake and os.environ.get("SERPAPI_KEY") and scfg.get("checks_per_run", 3):
+        summary_now = build_summary(cfg, points, history, state, now)
+        cands = [sp for sp in summary_now["points"] if sp["best"]]
+        for _ in range(min(scfg.get("checks_per_run", 3), len(cands))):
+            if budget["used"] >= limit - reserve:
+                print("  Google 即時價：本月額度已用到保留量，先暫停抽查")
+                break
+            sp = cands[budget["cursor"] % len(cands)]
+            budget["cursor"] += 1
+            p = next(x for x in points if x["id"] == sp["id"])
+            b = sp["best"]
+            g = serp_check(cfg, p, b["depart"], b["return"])
+            if g is None:
+                break
+            budget["used"] += 1
+            if g.get("price"):
+                state.setdefault("google", {})[p["id"]] = {
+                    **g, "depart": b["depart"], "return": b["return"],
+                    "cache_price": b["price"], "checked_at": now.isoformat(timespec="minutes")}
+                save_google({"checked_at": now.isoformat(), "point": p["id"],
+                             "depart": b["depart"], "return": b["return"], **g})
+            print(f"  🔎 Google {p['name']} {b['depart']}~{b['return']}："
+                  f"{fmt(g['price']) if g.get('price') else '查無'}（快取價 {fmt(b['price'])}）"
+                  f"{'・' + g['level'] if g.get('level') else ''}")
+        print(f"  Google 即時價本月已用 {budget['used']}/{limit} 次")
 
     # 清掉已經出發的通知紀錄
     state["alerted"] = {key: v for key, v in state["alerted"].items()

@@ -81,6 +81,15 @@ alert:
   renotify_drop_pct: 3   # 同一天出發已通知過，要再便宜幾 % 才再通知一次
   renotify_after_days: 7 # 或隔幾天後還是這麼便宜，再提醒一次
 
+# Google Flights 即時價（SerpApi，選用）。GitHub Secrets 設了 SERPAPI_KEY 才會啟用。
+# 免費方案每月 250 次，這裡留一點餘裕：
+#   觸發特價時先用 Google 即時價確認，寫進通知裡
+#   平常每次執行輪流抽查幾條路線的最低價那天，顯示在網頁上
+serpapi:
+  monthly_budget: 220      # 每月最多用幾次
+  checks_per_run: 3        # 每次抽查幾條路線（一天兩次 × 3 ≈ 每月 180 次）
+  reserve_for_alerts: 30   # 留給特價通知確認用的次數
+
 # 每次執行最多查幾筆（一筆 = 一條路線的一個月份）。
 # 11 個目的地 × 13 個月 = 143 筆，每次都能全部查完。
 max_queries_per_run: 150

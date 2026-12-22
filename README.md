@@ -3,7 +3,7 @@
 每天自動查兩次機票價格，價格低於「該路線一年來的平均價 − 2 個標準差」就推播到 iPhone。
 
 - **不用 AI、不花 Token**：程式寫好之後，由 GitHub Actions 免費定時執行。
-- **合法的資料來源**：使用 Travelpayouts（Aviasales）官方資料 API，不爬網頁、不繞過驗證。
+- **合法的資料來源**：使用 Travelpayouts（Aviasales）官方資料 API，不爬網頁、不繞過驗證。選填 SerpApi 取得 Google Flights 即時價，用來確認特價和抽查。
 - **台北出發**：TPE 代表台北，桃園和松山一起查，結果會標出實際機場。
 - **日本（含沖繩）、東南亞（曼谷、吉隆坡）、澳洲、紐西蘭、歐洲**：歐洲線可轉機，經香港、曼谷、越南、中國等地轉機的航班都會算進去。
 - **整年度的價格日曆**：每次查未來 12 個月、每個出發日的最低來回票價。
@@ -33,6 +33,7 @@ repo 頁面 → **Settings** → **Secrets and variables** → **Actions** → *
 | Name | 內容 | 必填 |
 |---|---|---|
 | `TRAVELPAYOUTS_TOKEN` | Travelpayouts 後台 Profile → API token | ✅ |
+| `SERPAPI_KEY` | serpapi.com 註冊後的 Api Key（Google Flights 即時價，免費每月 250 次） | 選填 |
 | `BARK_KEY` | iPhone Bark App 首頁網址中間那串 Key | 收推播才需要 |
 | `SMTP_USER` / `SMTP_PASSWORD` / `MAIL_TO` | Gmail 地址／Gmail 應用程式密碼／收件地址 | 收 Email 才需要 |
 
