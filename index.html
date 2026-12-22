@@ -213,7 +213,7 @@ function renderDetail(box, p) {
     <div class="chart"></div>
     <div class="links">
       ${p.best ? `<a href="${esc(p.best.url)}" target="_blank" rel="noopener">在 Google Flights 看最低價那天 ↗</a>` : ""}
-      ${p.best?.aviasales ? `<a href="${esc(p.best.aviasales)}" target="_blank" rel="noopener">在 Aviasales 看 ↗</a><span class="sub">（英文介面）</span>` : ""}
+      ${p.best?.aviasales ? `<a href="${esc(p.best.aviasales)}" target="_blank" rel="noopener">在 Aviasales 看（英文介面）↗</a>` : ""}
       <span class="sub">共 ${p.n} 筆價格・標準差 ${fmt(p.sd)}</span>
     </div>
     <details><summary>表格檢視</summary><div class="tbl"></div></details>`;
@@ -242,15 +242,27 @@ function chart(el, pts, p) {
   const X = s => pts.length === 1 ? L + (W - L - R) / 2 : L + (Date.parse(s) - t0) / (t1 - t0) * (W - L - R);
   const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
   const ticks = niceTicks(lo, hi, 4);
-  const xt = pts.length <= 6 ? pts : [0, .25, .5, .75, 1].map(f => pts[Math.round(f * (pts.length - 1))]);
+  // 橫軸刻度依時間平均分配（不依資料點），日期才不會擠在一起
+  const xt = pts.length === 1 ? [pts[0].x]
+    : [0, .25, .5, .75, 1].map(f => new Date(t0 + f * (t1 - t0)).toISOString().slice(0, 10));
+  // 相隔超過 14 天就把線斷開，中間標「無資料」，不畫假的連線
+  const GAP = 14 * 864e5, segs = [[pts[0]]], gaps = [];
+  for (let i = 1; i < pts.length; i++) {
+    if (Date.parse(pts[i].x) - Date.parse(pts[i - 1].x) > GAP) { gaps.push([pts[i - 1].x, pts[i].x]); segs.push([]); }
+    segs.at(-1).push(pts[i]);
+  }
   const deal = q => p.threshold != null && p.ready && q.y < p.threshold;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${routeLabel(p)} 價格走勢">
     ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>
       <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("")}
-    ${xt.map(q => `<text x="${X(q.x)}" y="${H - 8}" text-anchor="middle">${md(q.x)}</text>`).join("")}
+    ${gaps.map(([a, b]) => { const x1 = X(a), x2 = X(b); return `<rect x="${x1}" y="${T}" width="${x2 - x1}" height="${H - T - B}" fill="var(--grid)" opacity=".5"/>` +
+      (x2 - x1 > 60 ? `<text x="${(x1 + x2) / 2}" y="${T + 16}" text-anchor="middle">無資料</text>` : ""); }).join("")}
+    ${xt.map(d => `<text x="${X(d)}" y="${H - 8}" text-anchor="middle">${md(d)}</text>`).join("")}
     ${refs.map(r => `<line x1="${L}" x2="${W - R}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="${r.t === "平均" ? "2 4" : "6 4"}"/>
       <text x="${W - R + 6}" y="${Y(r.v) + 4}">${r.t} ${fmt(r.v)}</text>`).join("")}
-    <polyline fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" points="${pts.map(q => `${X(q.x)},${Y(q.y)}`).join(" ")}"/>
+    ${segs.map(g => g.length === 1
+      ? `<circle cx="${X(g[0].x)}" cy="${Y(g[0].y)}" r="3.5" fill="var(--series)"/>`
+      : `<polyline fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" points="${g.map(q => `${X(q.x)},${Y(q.y)}`).join(" ")}"/>`).join("")}
     ${pts.filter(deal).map(q => `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="5" fill="var(--good)" stroke="var(--surface)" stroke-width="2"/>`).join("")}
     <line class="cross" y1="${T}" y2="${H - B}" stroke="var(--ink-2)" stroke-width="1" visibility="hidden"/>
     <circle class="dot" r="5" fill="var(--series)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>

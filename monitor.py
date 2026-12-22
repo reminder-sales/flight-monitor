@@ -178,15 +178,84 @@ def api_get(params: dict, path: str = API) -> dict:
     raise RuntimeError("重試後仍失敗")
 
 
-CALENDAR = "https://api.travelpayouts.com/v1/prices/calendar"
+TP = "https://api.travelpayouts.com"
+# 同一份「其他人搜過的票價快取」的不同查法，各自撈到的日期不太一樣，合併起來資料比較多。
+EXTRA_SOURCES = {
+    "calendar": TP + "/v1/prices/calendar",      # 每個出發日的最低價日曆
+    "cheap": TP + "/v1/prices/cheap",            # 最便宜的票（含轉機）
+    "matrix": TP + "/v2/prices/month-matrix",    # 整個月的價格表
+    "latest": TP + "/v2/prices/latest",          # 最近被搜尋到的價格
+    "grouped": TP + "/aviasales/v3/grouped_prices",  # 依出發日分組的最低價
+}
+
+
+def _norm(t: dict) -> dict | None:
+    """把各種查法的欄位統一成 v3 的格式。"""
+    if not isinstance(t, dict):
+        return None
+    depart = t.get("departure_at") or t.get("depart_date") or ""
+    ret = t.get("return_at") or t.get("return_date") or ""
+    price = t.get("price") or t.get("value")
+    if not depart or not ret or not price:
+        return None
+    stops = t.get("transfers")
+    if stops is None:
+        stops = t.get("number_of_changes")
+    if stops is None:  # 不知道轉幾次就不收，免得誤標成直飛
+        return None
+    return {**t, "departure_at": str(depart), "return_at": str(ret), "price": price,
+            "transfers": stops, "return_transfers": t.get("return_transfers") or 0}
+
+
+def _items(data):
+    """把巢狀的 dict / list 攤平成一筆一筆的票。"""
+    if isinstance(data, list):
+        for x in data:
+            yield from _items(x)
+    elif isinstance(data, dict):
+        if "price" in data or "value" in data:
+            yield data
+        else:
+            for v in data.values():
+                yield from _items(v)
+
+
+def fetch_extra(name: str, p: dict, month: str, cur: str) -> list[dict]:
+    o, d = p["origin"], p["dest"]
+    params = {
+        "calendar": {"origin": o, "destination": d, "depart_date": month,
+                     "calendar_type": "departure_date", "currency": cur},
+        "cheap": {"origin": o, "destination": d, "depart_date": month, "currency": cur},
+        "matrix": {"origin": o, "destination": d, "month": month + "-01", "currency": cur,
+                   "show_to_affiliates": "false"},
+        "latest": {"origin": o, "destination": d, "period_type": "month",
+                   "beginning_of_period": month + "-01", "one_way": "false", "currency": cur,
+                   "show_to_affiliates": "false", "limit": 1000},
+        "grouped": {"origin": o, "destination": d, "departure_at": month, "group_by": "departure_at",
+                    "return_at": month, "currency": cur,
+                    "direct": "true" if p["max_stops"] == 0 else "false"},
+    }[name]
+    res = api_get(params, EXTRA_SOURCES[name])
+    data = res.get("data") or []
+    if name == "cheap" and isinstance(data, dict):
+        # 格式：{目的地: {"轉機次數": 票}}，轉機次數放在 key 裡
+        data = [{**t, "transfers": int(k)} for per in data.values() if isinstance(per, dict)
+                for k, t in per.items() if str(k).isdigit() and isinstance(t, dict)]
+    out = []
+    for t in _items(data):
+        n = _norm(t)
+        if n and n["departure_at"].startswith(month):
+            out.append(n)
+    return out
+
+
+SOURCE_STATS: dict[str, int] = {}  # 每種查法貢獻了幾個出發日（印在紀錄裡）
 
 
 def fetch_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
     """查一個月份：回傳每個出發日最便宜、且符合天數和轉機條件的來回票。
 
-    合併兩種查法，資料比較多：
-      1. v3 prices_for_dates：來回票（有機場、連結）
-      2. v1 prices/calendar：每個出發日的最低價日曆
+    主要用 v3 prices_for_dates（有機場、連結），再合併其他幾種查法補空檔。
     """
     cur = cfg.get("currency", "TWD").lower()
     res = api_get({
@@ -197,19 +266,16 @@ def fetch_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
     })
     if not res.get("success", True):
         raise RuntimeError(str(res.get("error") or res)[:200])
-    candidates = list(res.get("data") or [])
-    try:
-        cal = api_get({"origin": p["origin"], "destination": p["dest"], "depart_date": month,
-                       "calendar_type": "departure_date", "currency": cur}, CALENDAR)
-        data = cal.get("data") or {}
-        for t in (data.values() if isinstance(data, dict) else data):
-            if (t.get("departure_at") or "").startswith(month):
-                candidates.append(t)
-    except Exception as e:  # 日曆查不到不影響主要結果
-        print(f"    （日曆查詢失敗：{str(e)[:80]}）")
+    candidates = [(t, "v3") for t in (res.get("data") or [])]
+    for name in EXTRA_SOURCES:
+        try:
+            candidates += [(t, name) for t in fetch_extra(name, p, month, cur)]
+        except Exception as e:  # 輔助查法失敗不影響主要結果
+            print(f"    （{name} 查詢失敗：{str(e)[:80]}）")
 
     best: dict[str, dict] = {}
-    for t in candidates:
+    src_of: dict[str, set] = {}
+    for t, src in candidates:
         depart = (t.get("departure_at") or "")[:10]
         ret = (t.get("return_at") or "")[:10]
         if not depart or not ret or depart < today or not t.get("price"):
@@ -220,6 +286,7 @@ def fetch_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
         stops = max(t.get("transfers") or 0, t.get("return_transfers") or 0)
         if p["max_stops"] is not None and stops > p["max_stops"]:
             continue
+        src_of.setdefault(depart, set()).add(src)
         if depart in best and best[depart]["price"] <= t["price"]:
             continue
         code = t.get("airline") or ""
@@ -229,6 +296,12 @@ def fetch_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
             "airports": f"{t.get('origin_airport') or t.get('origin', '')}-{t.get('destination_airport') or t.get('destination', '')}",
             "link": "https://www.aviasales.com" + t["link"] if t.get("link") else "",
         }
+    for srcs in src_of.values():
+        for src in srcs:
+            SOURCE_STATS[src] = SOURCE_STATS.get(src, 0) + 1
+        if len(srcs) == 1:
+            only = next(iter(srcs))
+            SOURCE_STATS["只有" + only] = SOURCE_STATS.get("只有" + only, 0) + 1
     return sorted(best.values(), key=lambda r: r["depart"])
 
 
@@ -310,8 +383,14 @@ def save_json(path: Path, obj) -> None:
 # ---------------------------------------------------------------- 統計
 
 def point_stats(history: list[dict], point_id: str, since: str) -> dict:
-    prices = [r["price"] for r in history
-              if r["point"] == point_id and r["checked_at"] >= since]
+    """同一天查到同一個出發日＋回程日的票只算一次（取最低價），
+    避免早晚兩次查到同一張票被算成兩筆。"""
+    uniq: dict[tuple, int] = {}
+    for r in history:
+        if r["point"] == point_id and r["checked_at"] >= since:
+            key = (r["checked_at"][:10], r["depart"], r["return"])
+            uniq[key] = min(uniq.get(key, r["price"]), r["price"])
+    prices = list(uniq.values())
     n = len(prices)
     if n < 2:
         return {"n": n, "mean": prices[0] if prices else None, "sd": None}
@@ -607,6 +686,8 @@ def run(fake: bool = False) -> int:
         send_messages(outbox)
 
     print(f"完成：成功 {ok}、失敗 {errors}、新價格 {len(new_rows)} 筆、通知 {len(chosen)}")
+    if SOURCE_STATS:
+        print("各查法找到的出發日數：" + "、".join(f"{k} {v}" for k, v in sorted(SOURCE_STATS.items())))
     if batch and ok == 0:
         print("❌ 全部查詢都失敗，請檢查 TRAVELPAYOUTS_TOKEN 是否正確。")
         return 1
