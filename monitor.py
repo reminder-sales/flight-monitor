@@ -782,6 +782,229 @@ def save_google(row: dict) -> None:
         w.writerow({k: row.get(k, "") for k in fields})
 
 
+# ---------------------------------------------------------------- 官方額外查價來源（Trip.com / Kiwi.com MCP）
+
+TRIP_MCP_URL = "https://ext-agent-api.trip.com/mcp"
+KIWI_MCP_URL = "https://mcp.kiwi.com"
+
+
+def _parse_mcp_body(txt: str) -> dict:
+    txt = txt.strip()
+    if txt.startswith("{"):
+        return json.loads(txt)
+    for line in txt.splitlines():
+        if line.startswith("data:"):
+            data = line[5:].strip()
+            if data.startswith("{"):
+                return json.loads(data)
+    raise ValueError(f"無法解析 MCP 回應：{txt[:160]}")
+
+
+class McpClient:
+    """輕量級 MCP Streamable HTTP 客戶端（只用 Python 內建套件）。"""
+
+    def __init__(self, url: str, timeout: int = 30):
+        self.url = url
+        self.timeout = timeout
+        self.sid: str | None = None
+        self.req_id = 0
+        self.initialized = False
+
+    def _post(self, method: str, params: dict | None = None) -> dict:
+        self.req_id += 1
+        body: dict = {"jsonrpc": "2.0", "id": self.req_id, "method": method}
+        if params is not None:
+            body["params"] = params
+        headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream",
+        }
+        if self.sid:
+            headers["Mcp-Session-Id"] = self.sid
+        for attempt in range(2):
+            req = urllib.request.Request(self.url, data=json.dumps(body).encode("utf-8"), headers=headers)
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    new_sid = r.headers.get("mcp-session-id") or r.headers.get("Mcp-Session-Id")
+                    if new_sid:
+                        self.sid = new_sid
+                    return _parse_mcp_body(r.read().decode("utf-8", "replace"))
+            except urllib.error.HTTPError as e:
+                if e.code == 429 and attempt == 0:
+                    time.sleep(4)
+                    continue
+                raise
+
+    def call_tool(self, name: str, arguments: dict) -> dict:
+        if not self.initialized:
+            self._post("initialize", {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {},
+                "clientInfo": {"name": "flight-monitor", "version": "1.0"},
+            })
+            self.initialized = True
+        return self._post("tools/call", {"name": name, "arguments": arguments})
+
+
+def _month_bounds(month: str) -> tuple[dt.date, dt.date]:
+    y, m = map(int, month.split("-"))
+    start = dt.date(y, m, 1)
+    nxt = dt.date(y + (m == 12), 1 if m == 12 else m + 1, 1)
+    return start, nxt - dt.timedelta(days=1)
+
+
+def _format_airline(code: str, name: str = "") -> str:
+    code = (code or "").strip().upper()
+    name = (name or "").strip()
+    if code in AIRLINES:
+        return airline_name(code)
+    if name and code:
+        return f"{name}（{code}）"
+    return name or code
+
+
+def fetch_trip_mcp(client: McpClient, cfg: dict, p: dict, month: str,
+                   min_depart_date: dt.date, week_idx: int = 0) -> list[dict]:
+    """用 Trip.com 官方 MCP 補查指定月份的一段區間來回機票（台幣）。"""
+    m_start, m_end = _month_bounds(month)
+    start_day = max(min_depart_date, m_start)
+    if start_day > m_end:
+        return []
+    mid_stay = max(2, (p["stay_min"] + p["stay_max"]) // 2)
+    span = min(6, mid_stay - 1)  # 確保去程結束日一定早於回程開始日
+    windows = []
+    d = start_day
+    while d <= m_end:
+        windows.append((d, min(d + dt.timedelta(days=span), m_end)))
+        d += dt.timedelta(days=span + 1)
+    dep_start, dep_end = windows[week_idx % len(windows)]
+    ret_start = max(dep_end + dt.timedelta(days=1), dep_start + dt.timedelta(days=mid_stay))
+    ret_end = ret_start + dt.timedelta(days=6)
+    cur = cfg.get("currency", "TWD").upper()
+
+    res = client.call_tool("search_flights", {
+        "head": {"locale": "zh-TW", "language": "zh-TW", "currency": cur},
+        "route": {"departureCity": p["origin"], "arrivalCity": p["dest"]},
+        "dates": {
+            "departureStart": dep_start.isoformat(),
+            "departureEnd": dep_end.isoformat(),
+            "returnStart": ret_start.isoformat(),
+            "returnEnd": ret_end.isoformat(),
+        },
+        "tripType": "RT",
+        "cabin": "Y",
+        "passengers": {"adults": 1, "children": 0, "infants": 0},
+        "limit": 20,
+    })
+    sc = (res.get("result") or {}).get("structuredContent") or {}
+    deals = ((sc.get("data") or {}).get("deals")) or []
+    best: dict[str, dict] = {}
+    min_iso = min_depart_date.isoformat()
+    for deal in deals:
+        if (deal.get("currency") or "").upper() != cur:
+            continue
+        depart = (deal.get("departureDate") or "")[:10]
+        ret = (deal.get("returnDate") or "")[:10]
+        raw_price = deal.get("currentPrice")
+        if not depart or not ret or depart < min_iso or not raw_price:
+            continue
+        try:
+            stay = (dt.date.fromisoformat(ret) - dt.date.fromisoformat(depart)).days
+            price = round(float(raw_price))
+        except Exception:
+            continue
+        if price <= 0 or not (p["stay_min"] <= stay <= p["stay_max"]):
+            continue
+        journeys = deal.get("journeys") or []
+        stops = max((int(j.get("connectionCount") or 0) for j in journeys), default=0)
+        if p["max_stops"] is not None and stops > p["max_stops"]:
+            continue
+        raw_name = (deal.get("airlineName") or "").strip()
+        fnums = deal.get("flightNumbers") or []
+        codes = {m.group(1) for fn in fnums if (m := re.match(r"([A-Z0-9]{2})", str(fn)))}
+        airlines = raw_name if ("/" in raw_name or len(codes) > 1) else _format_airline(next(iter(codes), ""), raw_name)
+        out_j = journeys[0] if journeys else {}
+        orig_ap = ((out_j.get("departure") or {}).get("airportCode")) or p["origin"]
+        dest_ap = ((out_j.get("arrival") or {}).get("airportCode")) or p["dest"]
+        cand = {
+            "depart": depart, "return": ret, "price": price,
+            "airlines": airlines, "stops": stops,
+            "airports": f"{orig_ap}-{dest_ap}", "link": "",
+        }
+        if depart not in best or price < best[depart]["price"]:
+            best[depart] = cand
+    return sorted(best.values(), key=lambda r: r["depart"])
+
+
+def fetch_kiwi_mcp(client: McpClient, cfg: dict, p: dict, month: str,
+                   min_depart_date: dt.date) -> list[dict]:
+    """用 Kiwi.com 官方 MCP 補查整個月的來回機票（台幣）。"""
+    m_start, m_end = _month_bounds(month)
+    dep_start = max(min_depart_date, m_start)
+    if dep_start > m_end:
+        return []
+    cur = cfg.get("currency", "TWD").upper()
+    args: dict = {
+        "flyFrom": p["origin"],
+        "flyTo": p["dest"],
+        "departureDate": dep_start.strftime("%d/%m/%Y"),
+        "departureDateTo": m_end.strftime("%d/%m/%Y"),
+        "nights_in_dst_from": p["stay_min"],
+        "nights_in_dst_to": p["stay_max"],
+        "currency": cur,
+        "sort": "price",
+    }
+    if p["max_stops"] is not None:
+        args["max_sector_stopovers"] = p["max_stops"]
+
+    res = client.call_tool("search-flight", args)
+    sc = (res.get("result") or {}).get("structuredContent") or {}
+    if (sc.get("currency") or "").upper() != cur:
+        return []
+    best: dict[str, dict] = {}
+    min_iso = min_depart_date.isoformat()
+    for it in sc.get("itineraries") or []:
+        ob = it.get("outbound") or {}
+        ib = it.get("inbound") or {}
+        depart = (ob.get("departureTime") or "")[:10]
+        ret = (ib.get("departureTime") or "")[:10]
+        raw_price = it.get("price")
+        if not depart or not ret or depart < min_iso or not raw_price:
+            continue
+        try:
+            stay = (dt.date.fromisoformat(ret) - dt.date.fromisoformat(depart)).days
+            price = round(float(raw_price))
+        except Exception:
+            continue
+        if price <= 0 or not (p["stay_min"] <= stay <= p["stay_max"]):
+            continue
+        stops = max(int(ob.get("stops") or 0), int(ib.get("stops") or 0))
+        if p["max_stops"] is not None and stops > p["max_stops"]:
+            continue
+        segs = ob.get("segments") or []
+        seg0 = segs[0] if segs else {}
+        airlines = _format_airline(seg0.get("carrier") or "", seg0.get("carrierName") or "")
+        route = ob.get("route") or []
+        airports = f"{route[0]}-{route[-1]}" if len(route) >= 2 else f"{p['origin']}-{p['dest']}"
+        cand = {
+            "depart": depart, "return": ret, "price": price,
+            "airlines": airlines, "stops": stops,
+            "airports": airports, "link": "",
+        }
+        if depart not in best or price < best[depart]["price"]:
+            best[depart] = cand
+    return sorted(best.values(), key=lambda r: r["depart"])
+
+
+def build_extra_queue(tasks: list[tuple[dict, str]], stats: dict) -> list[tuple[dict, str]]:
+    """把各航線依「歷史筆數由少到多」交錯排進每個月份，讓冷門缺資料的航線優先補齊。"""
+    months = list(dict.fromkeys(m for _, m in tasks))
+    pts_by_id = {p["id"]: p for p, _ in tasks}
+    ordered_pts = sorted(pts_by_id.values(), key=lambda p: (stats[p["id"]]["n"], p["id"]))
+    task_set = {(p["id"], m) for p, m in tasks}
+    return [(p, m) for m in months for p in ordered_pts if (p["id"], m) in task_set]
+
+
 # ---------------------------------------------------------------- 主程式
 
 def run(fake: bool = False) -> int:
@@ -790,8 +1013,10 @@ def run(fake: bool = False) -> int:
     k, k_soft = sd_multipliers(acfg)
     now = dt.datetime.now(TZ).replace(microsecond=0)
     today = now.date().isoformat()
-    min_depart = (now.date() + dt.timedelta(days=cfg["dates"].get("min_days_ahead", 7))).isoformat()
+    min_depart_date = now.date() + dt.timedelta(days=cfg["dates"].get("min_days_ahead", 7))
+    min_depart = min_depart_date.isoformat()
     points = build_points(cfg)
+    pts_by_id = {p["id"]: p for p in points}
     tasks = build_tasks(cfg, points, now.date())
     state = load_state()
     history = read_history()
@@ -805,7 +1030,21 @@ def run(fake: bool = False) -> int:
     stats = {p["id"]: point_stats(history, p["id"], since) for p in points}
     last_seen = {(r["point"], r["depart"]): r["price"] for r in history}
 
-    new_rows, alerts, errors, ok = [], [], 0, 0
+    # run_best[(point_id, depart)] 記錄這次各來源合併後最便宜的票價
+    run_best: dict[tuple[str, str], dict] = {}
+
+    def merge_trip(pid: str, t: dict) -> None:
+        key = (pid, t["depart"])
+        prev = run_best.get(key)
+        if prev is None or t["price"] < prev["price"]:
+            merged = dict(t)
+            if not merged.get("link") and prev and prev.get("link"):
+                merged["link"] = prev["link"]
+            run_best[key] = merged
+        elif not prev.get("link") and t.get("link"):
+            prev["link"] = t["link"]
+
+    errors, ok = 0, 0
     getter = fake_month if fake else fetch_month
     delay = 0 if fake else cfg.get("seconds_between_queries", 1)
 
@@ -827,36 +1066,86 @@ def run(fake: bool = False) -> int:
         if not trips:
             print(f"  - {label}：沒有符合條件的票價")
             continue
-        cheapest = min(t["price"] for t in trips)
-        st = stats[p["id"]]
+        for t in trips:
+            merge_trip(p["id"], t)
+        print(f"  ✓ {label}：{len(trips)} 天有票價，最低 {fmt(min(t['price'] for t in trips))}")
+
+    # 額外官方查價來源：Trip.com MCP & Kiwi.com MCP（溫和輪流補查）
+    extra_cfg = cfg.get("extra_sources") or {}
+    extra_queue = build_extra_queue(tasks, stats) if (not fake and tasks) else []
+    extra_ok = 0
+
+    for src_key, src_label, url in [
+        ("trip_mcp", "Trip.com", TRIP_MCP_URL),
+        ("kiwi_mcp", "Kiwi.com", KIWI_MCP_URL),
+    ]:
+        sc = extra_cfg.get(src_key) or {}
+        q_limit = int(sc.get("queries_per_run") or 0)
+        if not (sc.get("enabled") and q_limit > 0 and extra_queue):
+            continue
+        cur_key = f"{src_key}_cursor"
+        cur_pos = int(state.get(cur_key, 0))
+        sub_batch, next_pos = pick_batch(extra_queue, cur_pos, q_limit)
+        state[cur_key] = next_pos
+        s_delay = float(sc.get("delay_seconds", 1.5))
+        client = McpClient(url)
+        consec_err = 0
+        src_days = 0
+        print(f"🔍 額外來源 {src_label}：本次補查 {len(sub_batch)} 筆")
+        for i, (p, month) in enumerate(sub_batch):
+            if i and s_delay:
+                time.sleep(s_delay)
+            try:
+                if src_key == "trip_mcp":
+                    week_idx = (cur_pos + i) // max(len(extra_queue), 1)
+                    trips = fetch_trip_mcp(client, cfg, p, month, min_depart_date, week_idx)
+                else:
+                    trips = fetch_kiwi_mcp(client, cfg, p, month, min_depart_date)
+            except Exception as e:
+                consec_err += 1
+                print(f"  ⚠️ {src_label} {p['origin']}⇄{p['dest']} {month}：{type(e).__name__}: {str(e)[:120]}")
+                if consec_err >= 3:
+                    print(f"  ⏭️ {src_label} 連續失敗 3 次，這次先暫停這個來源")
+                    break
+                continue
+            consec_err = 0
+            extra_ok += 1
+            for t in trips:
+                merge_trip(p["id"], t)
+            src_days += len(trips)
+            if trips:
+                SOURCE_STATS[src_label] = SOURCE_STATS.get(src_label, 0) + len(trips)
+                print(f"  ✓ {src_label} {p['origin']}⇄{p['dest']} {month}：{len(trips)} 天，最低 {fmt(min(t['price'] for t in trips))}")
+        print(f"  {src_label} 本次共補入 {src_days} 個出發日")
+
+    # 統一整理這次所有來源的新票價並檢查特價通知
+    new_rows, alerts = [], []
+    for (pid, depart), t in sorted(run_best.items()):
+        p = pts_by_id[pid]
+        st = stats[pid]
         th = threshold(st, k)
         th_soft = threshold(st, k_soft) if k_soft is not None else None
-        hot = 0
-        for t in trips:
-            row = {"checked_at": now.isoformat(), "point": p["id"], **t}
-            new_rows.append(row)
-            price = t["price"]
-            reasons = []
-            tier = None
-            ready = st["n"] >= acfg.get("min_samples", 30)
-            if ready and th is not None and price < th:
-                reasons.append(f"超特價：低於平均 {fmt(st['mean'])} − {k:g} 倍標準差（門檻 {fmt(th)}）")
-                tier = "strong"
-            elif ready and th_soft is not None and price < th_soft:
-                reasons.append(f"偏便宜：低於平均 {fmt(st['mean'])} − {k_soft:g} 倍標準差（門檻 {fmt(th_soft)}）")
-                tier = "soft"
-            if p["target_price"] and price <= p["target_price"]:
-                reasons.append(f"低於你設定的目標價 {fmt(p['target_price'])}")
-                tier = "strong"
-            key = f"{p['id']}|{t['depart']}"
-            if reasons:
-                hot += 1
-                if should_alert(state, key, price, now, acfg, tier or "strong"):
-                    alerts.append({"p": p, "row": row, "reasons": reasons, "key": key,
-                                   "tier": tier or "strong",
-                                   "prev": last_seen.get((p["id"], t["depart"])),
-                                   "mean": st["mean"]})
-        print(f"  {'🔥' if hot else '✓'} {label}：{len(trips)} 天有票價，最低 {fmt(cheapest)}")
+        row = {"checked_at": now.isoformat(), "point": pid, **t}
+        new_rows.append(row)
+        price = t["price"]
+        reasons = []
+        tier = None
+        ready = st["n"] >= acfg.get("min_samples", 30)
+        if ready and th is not None and price < th:
+            reasons.append(f"超特價：低於平均 {fmt(st['mean'])} − {k:g} 倍標準差（門檻 {fmt(th)}）")
+            tier = "strong"
+        elif ready and th_soft is not None and price < th_soft:
+            reasons.append(f"偏便宜：低於平均 {fmt(st['mean'])} − {k_soft:g} 倍標準差（門檻 {fmt(th_soft)}）")
+            tier = "soft"
+        if p["target_price"] and price <= p["target_price"]:
+            reasons.append(f"低於你設定的目標價 {fmt(p['target_price'])}")
+            tier = "strong"
+        key = f"{pid}|{depart}"
+        if reasons and should_alert(state, key, price, now, acfg, tier or "strong"):
+            alerts.append({"p": p, "row": row, "reasons": reasons, "key": key,
+                           "tier": tier or "strong",
+                           "prev": last_seen.get((pid, depart)),
+                           "mean": st["mean"]})
 
     history.extend(new_rows)
     kept_history = [r for r in history if r["checked_at"] >= since]
