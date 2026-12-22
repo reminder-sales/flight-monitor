@@ -43,6 +43,7 @@
   .num small { display: block; color: var(--ink-2); font-size: 12px; }
   .chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
   .chip.deal { background: var(--good-bg); color: var(--good); font-weight: 600; }
+  .chip.soft { background: var(--series-soft); color: var(--series); font-weight: 600; }
   .chip.wait { background: var(--warn-bg); color: var(--warn-ink); }
   .chip.ok { color: var(--ink-2); border: 1px solid var(--line); }
   .chip.low { background: var(--series-soft); color: var(--series); font-weight: 600; margin-left: 6px; font-size: 11px; padding: 1px 7px; }
@@ -140,7 +141,7 @@
   <div class="card" id="alerts"><div class="empty">載入中…</div></div>
 
   <h2>各路線</h2>
-  <div class="sub" style="margin:-6px 0 12px">價格低於「門檻」＝ 平均 − <span id="k">2</span> 個標準差，就會推播通知。點一條路線看價格走勢。</div>
+  <div class="sub" id="ruleDesc" style="margin:-6px 0 12px">價格低於「便宜門檻」（平均 − 1.5 倍標準差）或「超特價門檻」（平均 − 2 倍標準差）就會推播通知。點一條路線看價格走勢。</div>
   <div class="filters" id="filters" role="group" aria-label="篩選路線"></div>
   <div id="dests"></div>
 
@@ -185,15 +186,17 @@ function status(p) {
   const best = p.best?.price;
   if (best != null && p.target_price && best <= p.target_price) return ["deal", "✓ 低於目標價"];
   if (!p.ready) return ["wait", `累積中 ${p.n}/${DATA.min_samples}`];
-  if (best != null && p.threshold != null && best < p.threshold) return ["deal", "✓ 特價"];
+  if (best != null && p.threshold != null && best < p.threshold) return ["deal", "✓ 超特價"];
+  if (best != null && p.soft_threshold != null && best < p.soft_threshold) return ["soft", "✓ 偏便宜"];
   return ["ok", "正常"];
 }
+const isBargain = p => { const c = status(p)[0]; return c === "deal" || c === "soft"; };
 
 function renderFilters() {
   const d = DATA;
   const regions = [...new Set(d.points.map(regionOf).filter(Boolean))];
-  const dealCount = d.points.filter(p => status(p)[0] === "deal").length;
-  const opts = ["全部", ...(dealCount ? [`特價`] : ["特價"]), ...regions];
+  const dealCount = d.points.filter(isBargain).length;
+  const opts = ["全部", "特價", ...regions];
   $("#filters").innerHTML = opts.map(opt => {
     const label = opt === "特價" && dealCount ? `只看特價 (${dealCount})` : opt === "特價" ? "只看特價" : opt;
     return `<button type="button" data-filter="${esc(opt)}" aria-pressed="${String(activeFilter === opt)}">${esc(label)}</button>`;
@@ -209,7 +212,7 @@ function renderDests() {
   const d = DATA;
   const filtered = d.points.filter(p => {
     if (activeFilter === "全部") return true;
-    if (activeFilter === "特價") return status(p)[0] === "deal";
+    if (activeFilter === "特價") return isBargain(p);
     return regionOf(p) === activeFilter;
   });
   if (!filtered.length) {
@@ -224,11 +227,14 @@ function renderDests() {
       <div class="rows">${ps.map(p => {
         const [cls, txt] = status(p);
         const lowBadge = isHistLow(p) ? '<span class="chip low">歷史最低</span>' : "";
+        const thText = p.soft_threshold != null
+          ? `${fmt(p.soft_threshold)} / ${fmt(p.threshold)}<small>便宜 / 超特價（平均 ${fmt(p.mean)}）</small>`
+          : `${fmt(p.threshold)}<small>門檻（平均 ${fmt(p.mean)}）</small>`;
         return `
         <button class="row" aria-expanded="false" data-id="${p.id}">
           <span class="route">${routeLabel(p)}<small>${tripLabel(p)}</small></span>
           <span class="num">${fmt(p.best?.price)}${lowBadge}<small>${p.best ? "最低・" + md(p.best.depart) + " 出發" + (p.best.airlines ? "・" + esc(p.best.airlines) : "") : "尚無資料"}</small></span>
-          <span class="num hide-sm">${fmt(p.threshold)}<small>門檻（平均 ${fmt(p.mean)}）</small></span>
+          <span class="num hide-sm">${thText}</span>
           <span class="chip ${cls}">${txt}</span>
         </button>
         <div class="detail" hidden data-detail="${p.id}"></div>`;
@@ -246,7 +252,9 @@ function renderDests() {
 
 function render() {
   const d = DATA;
-  $("#k").textContent = d.sd_multiplier;
+  $("#ruleDesc").textContent = d.sd_soft_multiplier != null
+    ? `價格低於「便宜門檻」（平均 − ${d.sd_soft_multiplier} 倍標準差）或「超特價門檻」（平均 − ${d.sd_multiplier} 倍標準差）就會推播通知。點一條路線看價格走勢。`
+    : `價格低於「門檻」（平均 − ${d.sd_multiplier} 倍標準差）就會推播通知。點一條路線看價格走勢。`;
   if (d.ntfy?.topic) {
     const web = `${d.ntfy.server}/${d.ntfy.topic}`;
     $("#topic").textContent = d.ntfy.topic;
@@ -260,7 +268,7 @@ function render() {
 
   $("#alerts").innerHTML = d.alerts.length ? d.alerts.slice(0, 8).map(a => `
     <div class="alert">
-      <div><b>${esc(a.name)}</b> <span class="sub">${esc(a.point.replaceAll("-", " → "))}</span><br>
+      <div><b>${esc(a.name)}</b> ${a.tier === "soft" ? '<span class="chip soft">偏便宜</span> ' : a.tier === "strong" ? '<span class="chip deal">超特價</span> ' : ""}<span class="sub">${esc(a.point.replaceAll("-", " → "))}</span><br>
         <span class="sub">出發 ${a.depart}・回程 ${a.return}・${esc(a.airlines)}・通知於 ${a.at.slice(5, 16).replace("T", " ")}</span></div>
       <div class="num" style="text-align:right"><b>${fmt(a.price)}</b>
         <div class="alert-actions">
@@ -326,9 +334,13 @@ function renderDetail(box, p) {
 
 function chart(el, pts, p) {
   if (!pts.length) { el.innerHTML = '<div class="empty">尚無資料</div>'; return; }
-  const W = 860, H = 260, L = 56, R = 64, T = 12, B = 28;
-  const refs = [p.mean != null && { v: p.mean, t: "平均" }, p.threshold != null && { v: p.threshold, t: "門檻" },
-                p.target_price && { v: p.target_price, t: "目標價" }].filter(Boolean);
+  const W = 860, H = 260, L = 56, R = 84, T = 12, B = 28;
+  const refs = [
+    p.mean != null && { v: p.mean, t: "平均" },
+    p.soft_threshold != null && { v: p.soft_threshold, t: "便宜" },
+    p.threshold != null && { v: p.threshold, t: p.soft_threshold != null ? "超特價" : "門檻" },
+    p.target_price && { v: p.target_price, t: "目標價" },
+  ].filter(Boolean);
   const ys = pts.map(q => q.y).concat(refs.map(r => r.v));
   let lo = Math.min(...ys), hi = Math.max(...ys);
   const pad = (hi - lo) * 0.1 || hi * 0.1 || 1; lo -= pad; hi += pad;
@@ -346,17 +358,19 @@ function chart(el, pts, p) {
     segs.at(-1).push(pts[i]);
   }
   const deal = q => p.threshold != null && p.ready && q.y < p.threshold;
+  const softDeal = q => !deal(q) && p.soft_threshold != null && p.ready && q.y < p.soft_threshold;
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${routeLabel(p)} 價格走勢">
     ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>
       <text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("")}
     ${gaps.map(([a, b]) => { const x1 = X(a), x2 = X(b); return `<rect x="${x1}" y="${T}" width="${x2 - x1}" height="${H - T - B}" fill="var(--grid)" opacity=".5"/>` +
       (x2 - x1 > 60 ? `<text x="${(x1 + x2) / 2}" y="${T + 16}" text-anchor="middle">無資料</text>` : ""); }).join("")}
     ${xt.map(d => `<text x="${X(d)}" y="${H - 8}" text-anchor="middle">${md(d)}</text>`).join("")}
-    ${refs.map(r => `<line x1="${L}" x2="${W - R}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="${r.t === "平均" ? "2 4" : "6 4"}"/>
+    ${refs.map(r => `<line x1="${L}" x2="${W - R}" y1="${Y(r.v)}" y2="${Y(r.v)}" stroke="var(--ref)" stroke-width="1.5" stroke-dasharray="${r.t === "平均" ? "2 4" : r.t === "便宜" ? "4 4" : "6 4"}"/>
       <text x="${W - R + 6}" y="${Y(r.v) + 4}">${r.t} ${fmt(r.v)}</text>`).join("")}
     ${segs.map(g => g.length === 1
       ? `<circle cx="${X(g[0].x)}" cy="${Y(g[0].y)}" r="3.5" fill="var(--series)"/>`
       : `<polyline fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" points="${g.map(q => `${X(q.x)},${Y(q.y)}`).join(" ")}"/>`).join("")}
+    ${pts.filter(softDeal).map(q => `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="4.5" fill="var(--series)" stroke="var(--surface)" stroke-width="2"/>`).join("")}
     ${pts.filter(deal).map(q => `<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="5" fill="var(--good)" stroke="var(--surface)" stroke-width="2"/>`).join("")}
     <line class="cross" y1="${T}" y2="${H - B}" stroke="var(--ink-2)" stroke-width="1" visibility="hidden"/>
     <circle class="dot" r="5" fill="var(--series)" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>
@@ -370,7 +384,9 @@ function chart(el, pts, p) {
     const cx = X(best.x), cy = Y(best.y);
     cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
     dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("visibility", "visible");
-    tip.innerHTML = `<b>${fmt(best.y)}</b>${deal(best) ? ' <span class="chip deal">✓ 特價</span>' : ""}<br>${best.info}`;
+    const badge = deal(best) ? ' <span class="chip deal">✓ 超特價</span>'
+                : softDeal(best) ? ' <span class="chip soft">✓ 偏便宜</span>' : "";
+    tip.innerHTML = `<b>${fmt(best.y)}</b>${badge}<br>${best.info}`;
     tip.style.display = "block";
     const px = cx * r.width / W, left = px > r.width / 2 ? px - tip.offsetWidth - 12 : px + 12;
     tip.style.left = left + "px"; tip.style.top = Math.max(0, cy * r.height / H - 40) + "px";

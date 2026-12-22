@@ -602,9 +602,20 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
     return sent
 
 
-def should_alert(state: dict, key: str, price: int, now: dt.datetime, acfg: dict) -> bool:
+def sd_multipliers(acfg: dict) -> tuple[float, float | None]:
+    k = float(acfg.get("sd_multiplier", 2))
+    raw_soft = acfg.get("sd_soft_multiplier")
+    k_soft = float(raw_soft) if raw_soft not in (None, "") else None
+    if k_soft is not None and k_soft >= k:
+        k_soft = None
+    return k, k_soft
+
+
+def should_alert(state: dict, key: str, price: int, now: dt.datetime, acfg: dict, tier: str = "strong") -> bool:
     prev = state["alerted"].get(key)
     if not prev:
+        return True
+    if prev.get("tier") == "soft" and tier == "strong":
         return True
     if price <= prev["price"] * (1 - acfg.get("renotify_drop_pct", 3) / 100):
         return True
@@ -621,7 +632,7 @@ def fmt(n: float) -> str:
 def build_summary(cfg, points, history, state, now) -> dict:
     acfg = cfg["alert"]
     cur = cfg.get("currency", "TWD")
-    k = acfg.get("sd_multiplier", 2)
+    k, k_soft = sd_multipliers(acfg)
     since = (now - dt.timedelta(days=acfg.get("history_days", 365))).isoformat()
     today = now.date().isoformat()
     out = []
@@ -629,6 +640,7 @@ def build_summary(cfg, points, history, state, now) -> dict:
         rows = [r for r in history if r["point"] == p["id"]]
         st = point_stats(history, p["id"], since)
         th = threshold(st, k)
+        th_soft = threshold(st, k_soft) if k_soft is not None else None
         # 每個出發日最新的一次價格（價格日曆）
         latest = {}
         for r in rows:
@@ -652,6 +664,7 @@ def build_summary(cfg, points, history, state, now) -> dict:
             "sd": round(st["sd"]) if st["sd"] is not None else None,
             "hist_min": st["hist_min"],
             "threshold": round(th) if th is not None else None,
+            "soft_threshold": round(th_soft) if th_soft is not None else None,
             "ready": st["n"] >= acfg.get("min_samples", 30),
             "best": best and {**best, "url": google_flights_url(p, best["depart"], best["return"]),
                               "aviasales": aviasales_url(p, best["depart"], best["return"], best.get("link", "")),
@@ -666,6 +679,7 @@ def build_summary(cfg, points, history, state, now) -> dict:
         "generated_at": now.isoformat(timespec="minutes"),
         "currency": cfg.get("currency", "TWD"),
         "sd_multiplier": k,
+        "sd_soft_multiplier": k_soft,
         "min_samples": acfg.get("min_samples", 30),
         "points": out,
         "alerts": state.get("alerts", [])[-30:][::-1],
@@ -773,7 +787,7 @@ def save_google(row: dict) -> None:
 def run(fake: bool = False) -> int:
     cfg = load_config()
     acfg = cfg["alert"]
-    k = acfg.get("sd_multiplier", 2)
+    k, k_soft = sd_multipliers(acfg)
     now = dt.datetime.now(TZ).replace(microsecond=0)
     today = now.date().isoformat()
     min_depart = (now.date() + dt.timedelta(days=cfg["dates"].get("min_days_ahead", 7))).isoformat()
@@ -816,21 +830,30 @@ def run(fake: bool = False) -> int:
         cheapest = min(t["price"] for t in trips)
         st = stats[p["id"]]
         th = threshold(st, k)
+        th_soft = threshold(st, k_soft) if k_soft is not None else None
         hot = 0
         for t in trips:
             row = {"checked_at": now.isoformat(), "point": p["id"], **t}
             new_rows.append(row)
             price = t["price"]
             reasons = []
-            if th is not None and st["n"] >= acfg.get("min_samples", 30) and price < th:
-                reasons.append(f"低於平均 {fmt(st['mean'])} − {k}σ（門檻 {fmt(th)}）")
+            tier = None
+            ready = st["n"] >= acfg.get("min_samples", 30)
+            if ready and th is not None and price < th:
+                reasons.append(f"超特價：低於平均 {fmt(st['mean'])} − {k:g} 倍標準差（門檻 {fmt(th)}）")
+                tier = "strong"
+            elif ready and th_soft is not None and price < th_soft:
+                reasons.append(f"偏便宜：低於平均 {fmt(st['mean'])} − {k_soft:g} 倍標準差（門檻 {fmt(th_soft)}）")
+                tier = "soft"
             if p["target_price"] and price <= p["target_price"]:
                 reasons.append(f"低於你設定的目標價 {fmt(p['target_price'])}")
+                tier = "strong"
             key = f"{p['id']}|{t['depart']}"
             if reasons:
                 hot += 1
-                if should_alert(state, key, price, now, acfg):
+                if should_alert(state, key, price, now, acfg, tier or "strong"):
                     alerts.append({"p": p, "row": row, "reasons": reasons, "key": key,
+                                   "tier": tier or "strong",
                                    "prev": last_seen.get((p["id"], t["depart"])),
                                    "mean": st["mean"]})
         print(f"  {'🔥' if hot else '✓'} {label}：{len(trips)} 天有票價，最低 {fmt(cheapest)}")
@@ -880,7 +903,8 @@ def run(fake: bool = False) -> int:
         if sold_out and skip_sold_out:
             print(f"  ⏭️ 略過 {p['name']} {row['depart']}（快取價 {fmt(row['price'])}，Google 即時價 {fmt(g['price'])}，疑似已賣完）")
             continue
-        title = f"✈️ {p['name']} {cur} {fmt(row['price'])} 特價！"
+        tag = "超特價！" if a.get("tier") == "strong" else "便宜通知！"
+        title = f"✈️ {p['name']} {cur} {fmt(row['price'])} {tag}"
         lines = [
             f"台北 ⇄ {p['name']}（{row['airports'] or p['origin'] + '-' + p['dest']}，來回）",
             f"出發 {row['depart']}，回程 {row['return']}",
@@ -904,11 +928,12 @@ def run(fake: bool = False) -> int:
         page = (SITE["url"] + "#" + p["id"]) if SITE["url"] else (trip or avia or url)
         outbox.append({"title": title, "body": "\n".join(lines), "url": page,
                        "copy": avia, "gflights": url, **({"trip": trip} if trip else {})})
-        state["alerted"][a["key"]] = {"price": row["price"], "at": now.isoformat()}
+        state["alerted"][a["key"]] = {"price": row["price"], "at": now.isoformat(), "tier": a.get("tier", "strong")}
         state.setdefault("alerts", []).append({
             "at": now.isoformat(), "point": p["id"], "name": p["name"],
             "depart": row["depart"], "return": row["return"], "price": row["price"],
-            "airlines": row["airlines"], "url": url, "aviasales": avia,
+            "airlines": row["airlines"], "tier": a.get("tier", "strong"),
+            "url": url, "aviasales": avia,
             **({"trip": trip} if trip else {}),
         })
 

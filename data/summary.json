@@ -276,7 +276,8 @@
      "min": 8303
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 7747
   },
   {
    "id": "TPE-OSA",
@@ -398,7 +399,8 @@
      "min": 8079
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 7735
   },
   {
    "id": "TPE-NGO",
@@ -448,7 +450,8 @@
      "min": 9182
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 9135
   },
   {
    "id": "TPE-OKA",
@@ -606,7 +609,8 @@
      "min": 4595
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 4079
   },
   {
    "id": "TPE-BKK",
@@ -752,7 +756,8 @@
      "min": 5940
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 6019
   },
   {
    "id": "TPE-KUL",
@@ -858,7 +863,8 @@
      "min": 8168
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 5776
   },
   {
    "id": "TPE-SYD",
@@ -924,7 +930,8 @@
      "min": 15998
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 15794
   },
   {
    "id": "TPE-MEL",
@@ -982,7 +989,8 @@
      "min": 15666
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 15225
   },
   {
    "id": "TPE-AKL",
@@ -1036,7 +1044,8 @@
      "min": 25404
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 25130
   },
   {
    "id": "TPE-LON",
@@ -1086,7 +1095,8 @@
      "min": 21910
     }
    ],
-   "google": null
+   "google": null,
+   "soft_threshold": 21798
   },
   {
    "id": "TPE-PAR",
@@ -1106,12 +1116,14 @@
    "best": null,
    "calendar": [],
    "daily": [],
-   "google": null
+   "google": null,
+   "soft_threshold": null
   }
  ],
  "alerts": [],
  "ntfy": {
   "server": "https://ntfy.sh",
   "topic": "tpe-flight-deals-d9d9ctff"
- }
+ },
+ "sd_soft_multiplier": 1.5
 }
