@@ -9,6 +9,18 @@ site_url: https://reminder-sales.github.io/flight-monitor/  # 網頁網址，點
 # 別人透過連結訂票時你可能獲得佣金，不影響訂票的人的價格。不想用就留空：""
 aviasales_marker: "826825"
 
+# 更多訂票聯盟設定（選填：填好就會自動在網頁與手機通知最前面加上「Trip.com 訂票」中文按鈕）
+# 方式一（推薦，用現有的 Travelpayouts 帳號統一收款）：
+#   在 Travelpayouts 後台開通 Trip.com 後，把專案編號填到 travelpayouts_trs，並將 enable_trip_com 改成 true
+# 方式二（直接申請 Trip.com 官方聯盟 tw.trip.com/partners）：
+#   填上 alliance_id（聯盟編號）與 sid（網站編號）
+affiliates:
+  travelpayouts_trs: ""
+  enable_trip_com: false
+  trip_com:
+    alliance_id: ""
+    sid: ""
+
 # 公開訂閱頻道（ntfy）：任何人裝 ntfy App、訂閱這個頻道名稱，就會收到同樣的特價通知。
 # 頻道名稱知道的人都能訂閱，想換掉（例如不想讓舊的訂閱者繼續收到）就改成新的名稱。
 # 不想用就把 topic 改成 ""

@@ -98,6 +98,12 @@ def load_config() -> dict:
     with open(ROOT / "config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     MARKER = str(cfg.get("aviasales_marker") or "").strip()
+    aff = cfg.get("affiliates") or {}
+    tc = aff.get("trip_com") or {}
+    AFFILIATES["trs"] = str(aff.get("travelpayouts_trs") or "").strip()
+    AFFILIATES["enable_trip_com"] = bool(aff.get("enable_trip_com"))
+    AFFILIATES["trip_aid"] = str(tc.get("alliance_id") or "").strip()
+    AFFILIATES["trip_sid"] = str(tc.get("sid") or "").strip()
     n = cfg.get("ntfy") or {}
     NTFY["server"] = str(n.get("server") or "https://ntfy.sh").rstrip("/")
     NTFY["topic"] = str(n.get("topic") or "").strip()
@@ -324,12 +330,14 @@ def fake_month(cfg: dict, p: dict, month: str, today: str) -> list[dict]:
 
 
 MARKER = ""  # Travelpayouts 推薦碼，由 config.yaml 的 aviasales_marker 設定
+AFFILIATES = {"trs": "", "enable_trip_com": False, "trip_aid": "", "trip_sid": ""}
+_TP_LINK_CACHE: dict[str, str] = {}
 NTFY = {"server": "https://ntfy.sh", "topic": ""}  # 公開訂閱頻道，由 config.yaml 的 ntfy 設定
 SITE = {"url": ""}  # 網頁網址，通知點開會到這裡
 
 
 def aviasales_url(p: dict, depart: str, ret: str, link: str = "") -> str:
-    """Aviasales 連結（英文介面）。有 API 給的連結就用（會帶到找到這個價格的那筆搜尋）。
+    """Aviasales 連結。有 API 給的連結就用（會帶到找到這個價格的那筆搜尋）。
     有設定推薦碼的話會加在連結後面。"""
     if not link:
         d, r = dt.date.fromisoformat(depart), dt.date.fromisoformat(ret)
@@ -337,6 +345,65 @@ def aviasales_url(p: dict, depart: str, ret: str, link: str = "") -> str:
     if MARKER and "marker=" not in link:
         link += ("&" if "?" in link else "?") + "marker=" + urllib.parse.quote(MARKER)
     return link
+
+
+def tp_partner_link(raw_url: str, sub_id: str = "") -> str:
+    """透過 Travelpayouts Partner Links API 將一般旅遊網站連結轉成聯盟分潤連結。"""
+    if raw_url in _TP_LINK_CACHE:
+        return _TP_LINK_CACHE[raw_url]
+    token = os.environ.get("TRAVELPAYOUTS_TOKEN", "").strip()
+    trs = AFFILIATES["trs"]
+    if not (token and MARKER and trs and MARKER.isdigit() and trs.isdigit()):
+        return ""
+    body = {
+        "trs": int(trs),
+        "marker": int(MARKER),
+        "shorten": False,
+        "links": [{"url": raw_url, **({"sub_id": sub_id} if sub_id else {})}],
+    }
+    try:
+        req = urllib.request.Request(
+            "https://api.travelpayouts.com/links/v1/create",
+            data=json.dumps(body).encode("utf-8"),
+            headers={"X-Access-Token": token, "Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=15) as r:
+            res = json.loads(r.read())
+        item = ((res.get("result") or {}).get("links") or [{}])[0]
+        out = item.get("partner_url", "") if item.get("code") == "success" else ""
+    except Exception as e:
+        print(f"  ⚠️ Travelpayouts 聯盟連結轉換失敗：{e}")
+        out = ""
+    _TP_LINK_CACHE[raw_url] = out
+    return out
+
+
+def trip_com_url(p: dict, depart: str, ret: str, currency: str = "TWD") -> str:
+    """Trip.com 繁體中文機票連結（僅在有設定分潤帳號時產生）。"""
+    aid, sid = AFFILIATES["trip_aid"], AFFILIATES["trip_sid"]
+    use_tp = AFFILIATES["enable_trip_com"] and bool(AFFILIATES["trs"])
+    if not ((aid and sid) or use_tp):
+        return ""
+    params = {
+        "dcity": p["origin"].lower(),
+        "acity": p["dest"].lower(),
+        "ddate": depart,
+        "rdate": ret,
+        "triptype": "rt",
+        "class": "y",
+        "quantity": "1",
+        "curr": currency,
+        "locale": "zh-TW",
+        "nonstoponly": "on" if p.get("max_stops") == 0 else "off",
+        "searchboxarg": "t",
+        "lowpricesource": "searchform",
+    }
+    if aid and sid:
+        params["Allianceid"] = aid
+        params["SID"] = sid
+        return "https://tw.trip.com/flights/showfarefirst?" + urllib.parse.urlencode(params)
+    raw = "https://tw.trip.com/flights/showfarefirst?" + urllib.parse.urlencode(params)
+    return tp_partner_link(raw, sub_id=p.get("id", ""))
 
 
 def google_flights_url(p: dict, depart: str, ret: str) -> str:
@@ -457,19 +524,20 @@ def parse_bark(raw: str) -> tuple[str, str]:
 
 
 def notify(title: str, body: str, url: str | None = None, copy: str | None = None,
-           gflights: str | None = None) -> list[str]:
+           gflights: str | None = None, trip: str | None = None) -> list[str]:
     """依照有設定的 Secrets 發送。回傳成功的管道。
-    url：點通知開啟的網址（網頁）；copy：Aviasales 連結；gflights：Google Flights 連結。"""
+    url：點通知開啟的網址（網頁）；trip：Trip.com 聯盟連結；copy：Aviasales 聯盟連結；gflights：Google Flights 連結。"""
     sent = []
+    primary_book = trip or copy
     server, bark_key = parse_bark(os.environ.get("BARK_KEY", ""))
     if bark_key:
-        bark_body = body + ("\n※ 點開看網頁；長按可複製 Aviasales 連結（英文介面）" if copy else "")
+        bark_body = body + ("\n※ 點開看網頁；長按可複製訂票連結" if primary_book else "")
         payload = {"device_key": bark_key, "title": title, "body": bark_body,
                    "group": "機票監控", "level": "timeSensitive", "sound": "minuet"}
         if url:
             payload["url"] = url
-        if copy:
-            payload["copy"] = copy  # 長按通知 → 複製
+        if primary_book:
+            payload["copy"] = primary_book  # 長按通知 → 複製
         try:
             req = urllib.request.Request(
                 f"{server}/push", data=json.dumps(payload).encode(),
@@ -489,10 +557,12 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
         actions = []
         if url:
             msg["click"] = url
-        if gflights:
-            actions.append({"action": "view", "label": "Google Flights", "url": gflights, "clear": False})
+        if trip:
+            actions.append({"action": "view", "label": "Trip.com 訂票", "url": trip, "clear": False})
         if copy:
-            actions.append({"action": "view", "label": "Aviasales（英文介面）", "url": copy, "clear": False})
+            actions.append({"action": "view", "label": "Aviasales 比價" if trip else "立即比價訂票", "url": copy, "clear": False})
+        if gflights:
+            actions.append({"action": "view", "label": "Google Flights 參考", "url": gflights, "clear": False})
         if actions:
             msg["actions"] = actions
         try:
@@ -515,8 +585,9 @@ def notify(title: str, body: str, url: str | None = None, copy: str | None = Non
         msg["From"] = user
         msg["To"] = os.environ.get("MAIL_TO", "").strip() or user
         msg.set_content(body + (f"\n\n網頁：{url}" if url else "")
-                        + (f"\n\nGoogle Flights：{gflights}" if gflights else "")
-                        + (f"\n\nAviasales（英文介面）：{copy}" if copy else ""))
+                        + (f"\n\nTrip.com 訂票（繁體中文）：{trip}" if trip else "")
+                        + (f"\n\n立即比價訂票（Aviasales）：{copy}" if copy else "")
+                        + (f"\n\nGoogle Flights 參考：{gflights}" if gflights else ""))
         try:
             host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
             with smtplib.SMTP_SSL(host, 465, timeout=20) as s:
@@ -549,6 +620,7 @@ def fmt(n: float) -> str:
 
 def build_summary(cfg, points, history, state, now) -> dict:
     acfg = cfg["alert"]
+    cur = cfg.get("currency", "TWD")
     k = acfg.get("sd_multiplier", 2)
     since = (now - dt.timedelta(days=acfg.get("history_days", 365))).isoformat()
     today = now.date().isoformat()
@@ -569,6 +641,7 @@ def build_summary(cfg, points, history, state, now) -> dict:
             day = r["checked_at"][:10]
             daily[day] = min(daily.get(day, r["price"]), r["price"])
         best = min(calendar, key=lambda r: r["price"]) if calendar else None
+        best_trip = trip_com_url(p, best["depart"], best["return"], cur) if best else ""
         out.append({
             "id": p["id"], "name": p["name"], "dest": p["dest"], "out_from": p["origin"],
             "back_to": p["origin"], "trip": "round-trip",
@@ -581,7 +654,8 @@ def build_summary(cfg, points, history, state, now) -> dict:
             "threshold": round(th) if th is not None else None,
             "ready": st["n"] >= acfg.get("min_samples", 30),
             "best": best and {**best, "url": google_flights_url(p, best["depart"], best["return"]),
-                              "aviasales": aviasales_url(p, best["depart"], best["return"], best.get("link", ""))},
+                              "aviasales": aviasales_url(p, best["depart"], best["return"], best.get("link", "")),
+                              **({"trip": best_trip} if best_trip else {})},
             "calendar": [{"depart": r["depart"], "return": r["return"], "price": r["price"],
                           "airlines": r["airlines"], "stops": r["stops"],
                           "checked_at": r["checked_at"]} for r in calendar],
@@ -823,17 +897,19 @@ def run(fake: bool = False) -> int:
             lines.append(gl)
             if sold_out:
                 lines.append("⚠️ Google 即時價比較高，這個特價可能已經賣完")
-        lines.append("※ 票價不含托運行李，可到 Google Flights 加行李確認")
+        lines.append("※ 票價不含托運行李，實際價格以訂票網站為準")
         url = google_flights_url(p, row["depart"], row["return"])
         avia = aviasales_url(p, row["depart"], row["return"], row.get("link", ""))
-        page = (SITE["url"] + "#" + p["id"]) if SITE["url"] else url
+        trip = trip_com_url(p, row["depart"], row["return"], cur)
+        page = (SITE["url"] + "#" + p["id"]) if SITE["url"] else (trip or avia or url)
         outbox.append({"title": title, "body": "\n".join(lines), "url": page,
-                       "copy": avia, "gflights": url})
+                       "copy": avia, "gflights": url, **({"trip": trip} if trip else {})})
         state["alerted"][a["key"]] = {"price": row["price"], "at": now.isoformat()}
         state.setdefault("alerts", []).append({
             "at": now.isoformat(), "point": p["id"], "name": p["name"],
             "depart": row["depart"], "return": row["return"], "price": row["price"],
             "airlines": row["airlines"], "url": url, "aviasales": avia,
+            **({"trip": trip} if trip else {}),
         })
 
     # 抽查：每次輪流挑幾條路線，用 Google Flights 即時價確認目前最低價那天
@@ -891,7 +967,7 @@ def run(fake: bool = False) -> int:
 
 def send_messages(messages: list[dict]) -> None:
     for m in messages:
-        sent = notify(m["title"], m["body"], m.get("url"), m.get("copy"), m.get("gflights"))
+        sent = notify(m["title"], m["body"], m.get("url"), m.get("copy"), m.get("gflights"), m.get("trip"))
         print(f"🔔 {m['title']} → {', '.join(sent) or '未發送'}")
 
 
@@ -927,10 +1003,10 @@ def test_notify() -> int:
         ]
         if p.get("mean"):
             lines.append(f"目前平均 {fmt(p['mean'])}，這筆便宜 {(1 - b['price'] / p['mean']) * 100:.0f}%")
-        lines.append("※ 票價不含托運行李，可到 Google Flights 加行李確認")
+        lines.append("※ 票價不含托運行李，實際價格以訂票網站為準")
         page = (SITE["url"] + "#" + p["id"]) if SITE["url"] else b["url"]
         sent = notify(f"✈️ [測試] {p['name']} {cur} {fmt(b['price'])}", "\n".join(lines),
-                      page, b.get("aviasales"), b.get("url"))
+                      page, b.get("aviasales"), b.get("url"), b.get("trip"))
     print("已發送：" + (", ".join(sent) or "沒有任何管道"))
     return 0 if sent else 1
 

@@ -61,7 +61,16 @@
          border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.12);
          white-space: nowrap; display: none; z-index: 2; }
   .tip b { font-size: 14px; }
-  .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+  .links { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin: 10px 0 8px; font-size: 13px; }
+  .btn-book { display: inline-flex; align-items: center; gap: 4px; background: var(--series); color: #fff;
+              font-weight: 600; font-size: 13px; padding: 6px 14px; border-radius: 99px; text-decoration: none; white-space: nowrap; }
+  .btn-book:hover { opacity: .9; }
+  .btn-book.alt { background: var(--surface); color: var(--series); border: 1px solid var(--series); }
+  .btn-book.alt:hover { background: var(--series-soft); opacity: 1; }
+  .link-ref { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; font-size: 13px; white-space: nowrap; }
+  .link-ref:hover { color: var(--ink); }
+  .alert-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 4px; }
+  .alert-actions .btn-book { padding: 3px 10px; font-size: 12px; }
   a { color: var(--series); }
   details summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; }
@@ -138,7 +147,7 @@
   <footer>
     價格資料來源：Aviasales（Travelpayouts）；即時價抽查：Google Flights（經 SerpApi）。<br>
     價格為其他使用者近幾天搜尋到的快取資料，不含托運行李，僅供參考，實際價格以訂票網站為準。<br>
-    Aviasales 連結含推薦碼，透過連結訂票時網站主可能獲得佣金，不影響你的價格。
+    部分訂票連結含推薦碼，透過連結訂票時網站主可能獲得佣金，不影響你的價格。
   </footer>
 </main>
 
@@ -253,7 +262,13 @@ function render() {
     <div class="alert">
       <div><b>${esc(a.name)}</b> <span class="sub">${esc(a.point.replaceAll("-", " → "))}</span><br>
         <span class="sub">出發 ${a.depart}・回程 ${a.return}・${esc(a.airlines)}・通知於 ${a.at.slice(5, 16).replace("T", " ")}</span></div>
-      <div class="num" style="text-align:right"><b>${fmt(a.price)}</b><br><a href="${esc(a.url)}" target="_blank" rel="noopener">Google Flights</a>${a.aviasales ? `<br><a href="${esc(a.aviasales)}" target="_blank" rel="noopener">Aviasales</a><br><span class="sub">（英文介面）</span>` : ""}</div>
+      <div class="num" style="text-align:right"><b>${fmt(a.price)}</b>
+        <div class="alert-actions">
+          ${a.trip ? `<a class="btn-book" href="${esc(a.trip)}" target="_blank" rel="noopener">Trip.com 訂票 ↗</a>` : ""}
+          ${a.aviasales ? `<a class="btn-book${a.trip ? " alt" : ""}" href="${esc(a.aviasales)}" target="_blank" rel="noopener">${a.trip ? "Aviasales 比價" : "立即比價訂票"} ↗</a>` : ""}
+          ${a.url ? `<a class="link-ref" href="${esc(a.url)}" target="_blank" rel="noopener">Google Flights 參考</a>` : ""}
+        </div>
+      </div>
     </div>`).join("") : '<div class="empty">還沒有特價。價格夠低時會推播到你的手機。</div>';
 
   renderFilters();
@@ -290,8 +305,9 @@ function renderDetail(box, p) {
     <div class="chart"></div>
     ${p.google?.price ? `<p class="sub gnote">🔎 Google Flights 即時價（${md(p.google.checked_at.slice(0, 10))} 查，${md(p.google.depart)} 出發・${md(p.google.return)} 回）：<b>${fmt(p.google.price)}</b>${p.google.airlines ? "・" + esc(p.google.airlines) : ""}${p.google.level ? `・Google 判斷${esc(p.google.level)}` : ""}${p.google.typical?.length === 2 ? `（一般 ${fmt(p.google.typical[0])}–${fmt(p.google.typical[1])}）` : ""}</p>` : ""}
     <div class="links">
-      ${p.best ? `<a href="${esc(p.best.url)}" target="_blank" rel="noopener">在 Google Flights 看最低價那天 ↗</a>` : ""}
-      ${p.best?.aviasales ? `<a href="${esc(p.best.aviasales)}" target="_blank" rel="noopener">在 Aviasales 看（英文介面）↗</a>` : ""}
+      ${p.best?.trip ? `<a class="btn-book" href="${esc(p.best.trip)}" target="_blank" rel="noopener">Trip.com 訂票（繁體中文）↗</a>` : ""}
+      ${p.best?.aviasales ? `<a class="btn-book${p.best?.trip ? " alt" : ""}" href="${esc(p.best.aviasales)}" target="_blank" rel="noopener">${p.best?.trip ? "Aviasales 比價 ↗" : "立即比價訂票 ↗"}</a>` : ""}
+      ${p.best ? `<a class="link-ref" href="${esc(p.best.url)}" target="_blank" rel="noopener">Google Flights 參考 ↗</a>` : ""}
       <span class="sub">共 ${p.n} 筆價格・標準差 ${fmt(p.sd)}</span>
     </div>
     <details><summary>表格檢視</summary><div class="tbl"></div></details>`;
