@@ -1,19 +1,140 @@
 {
  "cursor": 0,
- "alerted": {},
- "alerts": [],
+ "alerted": {
+  "TPE-OKA|2027-01-10": {
+   "price": 4363,
+   "at": "2026-12-23T09:42:11+08:00",
+   "tier": "soft"
+  },
+  "TPE-OKA|2027-01-05": {
+   "price": 4661,
+   "at": "2026-12-23T09:42:11+08:00",
+   "tier": "soft"
+  },
+  "TPE-BKK|2027-09-13": {
+   "price": 5983,
+   "at": "2026-12-23T09:42:11+08:00",
+   "tier": "strong"
+  },
+  "TPE-PAR|2027-02-28": {
+   "price": 24062,
+   "at": "2026-12-23T09:42:11+08:00",
+   "tier": "soft"
+  },
+  "TPE-PAR|2027-02-16": {
+   "price": 24599,
+   "at": "2026-12-23T09:42:11+08:00",
+   "tier": "soft"
+  },
+  "TPE-PAR|2027-02-17": {
+   "price": 25010,
+   "at": "2026-12-23T09:42:11+08:00",
+   "tier": "soft"
+  },
+  "TPE-AKL|2027-03-02": {
+   "price": 25427,
+   "at": "2026-12-23T09:42:11+08:00",
+   "tier": "strong"
+  }
+ },
+ "alerts": [
+  {
+   "at": "2026-12-23T09:42:11+08:00",
+   "point": "TPE-OKA",
+   "name": "沖繩",
+   "depart": "2027-01-10",
+   "return": "2027-01-15",
+   "price": 4363,
+   "airlines": "",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OKA%20on%202027-01-10%20through%202027-01-15",
+   "aviasales": "https://www.aviasales.com/search/TPE1001OKA15011?marker=826825"
+  },
+  {
+   "at": "2026-12-23T09:42:11+08:00",
+   "point": "TPE-OKA",
+   "name": "沖繩",
+   "depart": "2027-01-05",
+   "return": "2027-01-09",
+   "price": 4661,
+   "airlines": "",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OKA%20on%202027-01-05%20through%202027-01-09",
+   "aviasales": "https://www.aviasales.com/search/TPE0501OKA09011?marker=826825"
+  },
+  {
+   "at": "2026-12-23T09:42:11+08:00",
+   "point": "TPE-BKK",
+   "name": "曼谷",
+   "depart": "2027-09-13",
+   "return": "2027-09-18",
+   "price": 5983,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20BKK%20on%202027-09-13%20through%202027-09-18",
+   "aviasales": "https://www.aviasales.com/search/TPE1309BKK18091?marker=826825"
+  },
+  {
+   "at": "2026-12-23T09:42:11+08:00",
+   "point": "TPE-PAR",
+   "name": "巴黎",
+   "depart": "2027-02-28",
+   "return": "2027-03-08",
+   "price": 24062,
+   "airlines": "Vietravel Airlines（VU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20PAR%20on%202027-02-28%20through%202027-03-08",
+   "aviasales": "https://www.aviasales.com/search/TPE2802PAR08031?marker=826825"
+  },
+  {
+   "at": "2026-12-23T09:42:11+08:00",
+   "point": "TPE-PAR",
+   "name": "巴黎",
+   "depart": "2027-02-16",
+   "return": "2027-03-01",
+   "price": 24599,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20PAR%20on%202027-02-16%20through%202027-03-01",
+   "aviasales": "https://www.aviasales.com/search/TPE1602PAR01031?marker=826825"
+  },
+  {
+   "at": "2026-12-23T09:42:11+08:00",
+   "point": "TPE-PAR",
+   "name": "巴黎",
+   "depart": "2027-02-17",
+   "return": "2027-03-01",
+   "price": 25010,
+   "airlines": "廈門航空（MF）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20PAR%20on%202027-02-17%20through%202027-03-01",
+   "aviasales": "https://www.aviasales.com/search/TPE1702PAR01031?marker=826825"
+  },
+  {
+   "at": "2026-12-23T09:42:11+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-03-02",
+   "return": "2027-03-08",
+   "price": 25427,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-03-02%20through%202027-03-08",
+   "aviasales": "https://www.aviasales.com/search/TPE0203AKL08031?marker=826825"
+  }
+ ],
  "last_run": {
-  "at": "2026-12-23T09:25:03+08:00",
+  "at": "2026-12-23T09:42:11+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 0
+  "alerts": 7
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 36,
- "kiwi_mcp_cursor": 36
+ "trip_mcp_cursor": 54,
+ "kiwi_mcp_cursor": 54
 }
