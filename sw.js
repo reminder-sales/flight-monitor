@@ -1,4 +1,4 @@
-const CACHE_NAME = "flight-monitor-v2";
+const CACHE_NAME = "flight-monitor-v3";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

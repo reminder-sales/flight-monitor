@@ -125,6 +125,23 @@
   .alert { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .alert:last-child { border-bottom: 0; }
   .alert a { white-space: nowrap; }
+  .alert-group { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .alert-group:first-child { padding-top: 2px; }
+  .alert-group:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .alert-group > .alert { padding: 0; border-bottom: 0; }
+  .alert-more { margin-top: 8px; }
+  .alert-more summary { display: inline-flex; align-items: center; gap: 4px; list-style: none; cursor: pointer;
+                        font-size: 12px; font-weight: 500; color: var(--series); line-height: 1; height: 24px;
+                        padding: 0 10px; border-radius: 12px;
+                        background: var(--series-soft);
+                        background: color-mix(in srgb, var(--series-soft) 45%, var(--surface)); }
+  .alert-more summary::-webkit-details-marker { display: none; }
+  .alert-more summary:hover { background: var(--series-soft); }
+  .alert-more[open] .when-closed, .alert-more:not([open]) .when-open { display: none; }
+  .alert-more-list { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--line); }
+  .alert-more-list .alert { padding: 8px 0; }
+  .alert-more-list .alert:first-child { padding-top: 4px; }
+  .alert-more-list .alert:last-child { padding-bottom: 2px; border-bottom: 0; }
   .empty { color: var(--ink-2); padding: 16px 0; }
   .sub-card { background: var(--surface); border: 1.5px solid var(--series); border-radius: 12px; margin-top: 14px; overflow: hidden; }
   .sub-card summary { display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -322,7 +339,8 @@ function render() {
   }
   $("#meta").textContent = `更新時間 ${d.generated_at.replace("T", " ").slice(0, 16)}・幣別 ${d.currency}`;
 
-  $("#alerts").innerHTML = d.alerts.length ? d.alerts.slice(0, 8).map(a => `
+  const todayIso = (d.generated_at || "").slice(0, 10);
+  const renderAlertRow = a => `
     <div class="alert">
       <div><b>${esc(a.name)}</b> ${a.tier === "soft" ? '<span class="chip soft">偏便宜</span> ' : a.tier === "strong" ? '<span class="chip deal">超特價</span> ' : ""}<span class="sub">${esc(a.point.replaceAll("-", " → "))}</span><br>
         <span class="sub">出發 ${a.depart}・回程 ${a.return}${a.airlines ? "・" + esc(a.airlines) : ""}・通知於 ${a.at.slice(5, 16).replace("T", " ")}</span></div>
@@ -333,7 +351,41 @@ function render() {
           ${a.url ? `<a class="link-ref" href="${esc(a.url)}" target="_blank" rel="noopener">Google Flights 參考</a>` : ""}
         </div>
       </div>
-    </div>`).join("") : '<div class="empty">還沒有特價。價格夠低時會推播到你的手機。</div>';
+    </div>`;
+
+  const seenAlert = new Set();
+  const activeAlerts = (d.alerts || []).filter(a => {
+    if (todayIso && a.depart && a.depart < todayIso) return false;
+    const k = `${a.point}|${a.depart}`;
+    if (seenAlert.has(k)) return false;
+    seenAlert.add(k);
+    return true;
+  });
+
+  const byCountry = new Map();
+  for (const a of activeAlerts) {
+    const dest = (a.point || "").split("-").pop();
+    const country = YESIM_COUNTRY[dest]?.[0] || a.name || dest || "其他";
+    if (!byCountry.has(country)) byCountry.set(country, []);
+    byCountry.get(country).push(a);
+  }
+  const alertGroups = [...byCountry.entries()].map(([country, list]) => {
+    list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || (a.depart || "").localeCompare(b.depart || ""));
+    return { country, list };
+  }).sort((a, b) => (a.list[0].price ?? Infinity) - (b.list[0].price ?? Infinity));
+
+  $("#alerts").innerHTML = alertGroups.length ? alertGroups.map(({ country, list }) => {
+    const [top, ...rest] = list;
+    const more = rest.length ? `
+      <details class="alert-more">
+        <summary>
+          <span class="when-closed">展開${esc(country)}其他 ${rest.length} 筆特價 ▾</span>
+          <span class="when-open">收合${esc(country)}其他 ${rest.length} 筆 ▴</span>
+        </summary>
+        <div class="alert-more-list">${rest.map(renderAlertRow).join("")}</div>
+      </details>` : "";
+    return `<div class="alert-group">${renderAlertRow(top)}${more}</div>`;
+  }).join("") : '<div class="empty">還沒有特價。價格夠低時會推播到你的手機。</div>';
 
   renderFilters();
   renderDests();
