@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-23T09:42+08:00",
+ "generated_at": "2026-12-23T21:18+08:00",
  "currency": "TWD",
  "sd_multiplier": 2.0,
  "sd_soft_multiplier": 1.5,
@@ -14,12 +14,12 @@
    "trip": "round-trip",
    "region": "日本",
    "target_price": null,
-   "n": 101,
-   "mean": 10477,
-   "sd": 1909,
+   "n": 114,
+   "mean": 10308,
+   "sd": 1835,
    "hist_min": 7790,
-   "threshold": 6658,
-   "soft_threshold": 7613,
+   "threshold": 6637,
+   "soft_threshold": 7555,
    "ready": true,
    "best": {
     "checked_at": "2026-12-22T22:52:15+08:00",
@@ -54,10 +54,10 @@
     {
      "depart": "2027-01-01",
      "return": "2027-01-04",
-     "price": 10010,
+     "price": 9965,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-01-02",
@@ -78,10 +78,10 @@
     {
      "depart": "2027-01-11",
      "return": "2027-01-18",
-     "price": 10096,
+     "price": 10050,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-01-17",
@@ -94,26 +94,42 @@
     {
      "depart": "2027-01-25",
      "return": "2027-01-30",
-     "price": 12329,
+     "price": 12274,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-01-27",
+     "return": "2027-02-02",
+     "price": 12011,
+     "airlines": "",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-01-29",
+     "return": "2027-02-03",
+     "price": 13064,
+     "airlines": "",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-01-31",
      "return": "2027-02-03",
-     "price": 11092,
+     "price": 11042,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-01",
      "return": "2027-02-04",
-     "price": 10000,
+     "price": 9955,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-02",
@@ -126,26 +142,26 @@
     {
      "depart": "2027-02-07",
      "return": "2027-02-14",
-     "price": 12427,
+     "price": 12371,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-19",
      "return": "2027-02-23",
-     "price": 9080,
+     "price": 9039,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-25",
      "return": "2027-03-01",
-     "price": 11785,
+     "price": 11140,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-02",
@@ -158,18 +174,18 @@
     {
      "depart": "2027-03-11",
      "return": "2027-03-14",
-     "price": 9826,
+     "price": 9782,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-15",
      "return": "2027-03-22",
-     "price": 8363,
+     "price": 8326,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-17",
@@ -206,162 +222,250 @@
     {
      "depart": "2027-03-28",
      "return": "2027-04-02",
-     "price": 11155,
+     "price": 11105,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-01",
      "return": "2027-04-04",
-     "price": 14143,
+     "price": 14080,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-04",
      "return": "2027-04-07",
-     "price": 14363,
+     "price": 14299,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-08",
      "return": "2027-04-13",
-     "price": 9012,
+     "price": 8971,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-12",
      "return": "2027-04-16",
-     "price": 8760,
+     "price": 8721,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-13",
      "return": "2027-04-17",
-     "price": 8495,
+     "price": 8457,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-04-14",
+     "return": "2027-04-21",
+     "price": 9161,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-04-15",
+     "return": "2027-04-21",
+     "price": 9322,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-04-19",
+     "return": "2027-04-22",
+     "price": 9229,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-04-30",
+     "return": "2027-05-06",
+     "price": 9099,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-05-01",
      "return": "2027-05-04",
-     "price": 9470,
+     "price": 9427,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-05-10",
      "return": "2027-05-14",
-     "price": 9238,
+     "price": 9197,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-19",
+     "return": "2027-05-26",
+     "price": 8693,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-20",
+     "return": "2027-05-26",
+     "price": 8926,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-21",
+     "return": "2027-05-26",
+     "price": 8836,
+     "airlines": "泰獅航（SL）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-22",
+     "return": "2027-05-26",
+     "price": 8850,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-23",
+     "return": "2027-05-26",
+     "price": 8449,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-05-25",
      "return": "2027-05-31",
-     "price": 9236,
+     "price": 9174,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-26",
+     "return": "2027-06-02",
+     "price": 8815,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-27",
+     "return": "2027-06-02",
+     "price": 8921,
+     "airlines": "泰獅航（SL）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-06-01",
      "return": "2027-06-04",
-     "price": 8436,
+     "price": 8398,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-07-01",
      "return": "2027-07-04",
-     "price": 12014,
+     "price": 11961,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-08-01",
      "return": "2027-08-04",
-     "price": 9995,
+     "price": 9950,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-08-09",
      "return": "2027-08-13",
-     "price": 10300,
+     "price": 10254,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-08-14",
      "return": "2027-08-21",
-     "price": 10997,
+     "price": 10948,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-10-18",
      "return": "2027-10-22",
-     "price": 8549,
+     "price": 8511,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-10-21",
      "return": "2027-10-24",
-     "price": 9198,
+     "price": 9157,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-11-01",
      "return": "2027-11-04",
-     "price": 11046,
+     "price": 10997,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-11-22",
      "return": "2027-11-26",
-     "price": 13635,
+     "price": 13574,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-12-01",
      "return": "2027-12-04",
-     "price": 14608,
+     "price": 14543,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-12-06",
      "return": "2027-12-10",
-     "price": 13937,
+     "price": 13875,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -375,7 +479,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 8363
+     "min": 8326
     }
    ],
    "google": null
@@ -389,12 +493,12 @@
    "trip": "round-trip",
    "region": "日本",
    "target_price": null,
-   "n": 54,
-   "mean": 9523,
-   "sd": 1914,
+   "n": 62,
+   "mean": 8882,
+   "sd": 1281,
    "hist_min": 7137,
-   "threshold": 5695,
-   "soft_threshold": 6652,
+   "threshold": 6319,
+   "soft_threshold": 6959,
    "ready": true,
    "best": {
     "checked_at": "2026-12-22T22:52:15+08:00",
@@ -429,10 +533,10 @@
     {
      "depart": "2027-01-25",
      "return": "2027-02-01",
-     "price": 11205,
+     "price": 11155,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-01",
@@ -453,10 +557,10 @@
     {
      "depart": "2027-02-06",
      "return": "2027-02-10",
-     "price": 13587,
+     "price": 13527,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-07",
@@ -469,26 +573,26 @@
     {
      "depart": "2027-02-08",
      "return": "2027-02-13",
-     "price": 9949,
+     "price": 9905,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-10",
      "return": "2027-02-17",
-     "price": 8137,
+     "price": 8100,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-15",
      "return": "2027-02-22",
-     "price": 7735,
+     "price": 7700,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-16",
@@ -540,11 +644,11 @@
     },
     {
      "depart": "2027-03-04",
-     "return": "2027-03-10",
-     "price": 8488,
-     "airlines": "捷星日本 / 臺灣虎航",
+     "return": "2027-03-08",
+     "price": 8585,
+     "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-05",
@@ -557,18 +661,18 @@
     {
      "depart": "2027-03-14",
      "return": "2027-03-18",
-     "price": 8860,
-     "airlines": "泰越捷（VZ）",
+     "price": 8828,
+     "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-15",
      "return": "2027-03-22",
-     "price": 8892,
+     "price": 8852,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-17",
@@ -597,10 +701,10 @@
     {
      "depart": "2027-04-01",
      "return": "2027-04-08",
-     "price": 10280,
+     "price": 10234,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-04",
@@ -637,10 +741,10 @@
     {
      "depart": "2027-04-12",
      "return": "2027-04-19",
-     "price": 7404,
+     "price": 7371,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-15",
@@ -699,36 +803,100 @@
      "checked_at": "2026-12-23T09:42:11+08:00"
     },
     {
+     "depart": "2027-05-08",
+     "return": "2027-05-12",
+     "price": 8069,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-09",
+     "return": "2027-05-12",
+     "price": 7966,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
      "depart": "2027-05-10",
      "return": "2027-05-17",
-     "price": 7404,
+     "price": 7371,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-11",
+     "return": "2027-05-18",
+     "price": 8141,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-12",
+     "return": "2027-05-19",
+     "price": 8167,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-15",
+     "return": "2027-05-19",
+     "price": 8175,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-18",
+     "return": "2027-05-25",
+     "price": 8118,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-19",
+     "return": "2027-05-26",
+     "price": 8118,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-22",
+     "return": "2027-05-26",
+     "price": 8141,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-06-07",
      "return": "2027-06-14",
-     "price": 7239,
+     "price": 7207,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-11-23",
      "return": "2027-11-27",
-     "price": 10679,
-     "airlines": "山東航空（SC）",
+     "price": 10640,
+     "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-11-25",
      "return": "2027-12-01",
-     "price": 13555,
+     "price": 13495,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -742,7 +910,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 7239
+     "min": 7207
     }
    ],
    "google": null
@@ -756,25 +924,25 @@
    "trip": "round-trip",
    "region": "日本",
    "target_price": null,
-   "n": 32,
-   "mean": 10576,
-   "sd": 1146,
-   "hist_min": 9028,
-   "threshold": 8284,
-   "soft_threshold": 8857,
+   "n": 47,
+   "mean": 10084,
+   "sd": 865,
+   "hist_min": 9023,
+   "threshold": 8353,
+   "soft_threshold": 8786,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-22T22:52:15+08:00",
+    "checked_at": "2026-12-23T21:18:39+08:00",
     "point": "TPE-NGO",
-    "depart": "2026-12-29",
-    "return": "2027-01-05",
-    "price": 9028,
-    "airlines": "樂桃航空（MM）",
+    "depart": "2027-06-13",
+    "return": "2027-06-17",
+    "price": 9023,
+    "airlines": "台灣虎航（IT）",
     "stops": 0,
     "airports": "TPE-NGO",
     "link": "",
-    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20NGO%20on%202026-12-29%20through%202027-01-05",
-    "aviasales": "https://www.aviasales.com/search/TPE2912NGO05011?marker=826825"
+    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20NGO%20on%202027-06-13%20through%202027-06-17",
+    "aviasales": "https://www.aviasales.com/search/TPE1306NGO17061?marker=826825"
    },
    "calendar": [
     {
@@ -828,10 +996,10 @@
     {
      "depart": "2027-01-13",
      "return": "2027-01-18",
-     "price": 9248,
+     "price": 9206,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-01",
@@ -1010,12 +1178,132 @@
      "checked_at": "2026-12-23T09:42:11+08:00"
     },
     {
+     "depart": "2027-05-01",
+     "return": "2027-05-07",
+     "price": 9686,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-02",
+     "return": "2027-05-07",
+     "price": 9669,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-10",
+     "return": "2027-05-14",
+     "price": 9694,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-11",
+     "return": "2027-05-18",
+     "price": 9362,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-18",
+     "return": "2027-05-25",
+     "price": 9431,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-24",
+     "return": "2027-05-28",
+     "price": 9694,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-25",
+     "return": "2027-06-01",
+     "price": 9498,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-26",
+     "return": "2027-06-02",
+     "price": 9686,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-01",
+     "return": "2027-06-08",
+     "price": 9168,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-03",
+     "return": "2027-06-09",
+     "price": 9539,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
      "depart": "2027-06-11",
      "return": "2027-06-18",
-     "price": 9850,
+     "price": 9806,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-13",
+     "return": "2027-06-17",
+     "price": 9023,
+     "airlines": "台灣虎航（IT）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-14",
+     "return": "2027-06-17",
+     "price": 9776,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-15",
+     "return": "2027-06-22",
+     "price": 9108,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-22",
+     "return": "2027-06-29",
+     "price": 9431,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-29",
+     "return": "2027-07-06",
+     "price": 9758,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -1029,7 +1317,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 9058
+     "min": 9023
     }
    ],
    "google": null
@@ -1043,25 +1331,25 @@
    "trip": "round-trip",
    "region": "日本",
    "target_price": null,
-   "n": 52,
-   "mean": 6016,
-   "sd": 883,
+   "n": 70,
+   "mean": 5944,
+   "sd": 669,
    "hist_min": 4363,
-   "threshold": 4250,
-   "soft_threshold": 4691,
+   "threshold": 4605,
+   "soft_threshold": 4940,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-23T09:42:11+08:00",
+    "checked_at": "2026-12-23T21:18:39+08:00",
     "point": "TPE-OKA",
-    "depart": "2027-01-10",
-    "return": "2027-01-15",
-    "price": 4363,
+    "depart": "2027-01-05",
+    "return": "2027-01-09",
+    "price": 4640,
     "airlines": "",
     "stops": 0,
     "airports": "TPE-OKA",
     "link": "",
-    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OKA%20on%202027-01-10%20through%202027-01-15",
-    "aviasales": "https://www.aviasales.com/search/TPE1001OKA15011?marker=826825"
+    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OKA%20on%202027-01-05%20through%202027-01-09",
+    "aviasales": "https://www.aviasales.com/search/TPE0501OKA09011?marker=826825"
    },
    "calendar": [
     {
@@ -1075,26 +1363,34 @@
     {
      "depart": "2027-01-05",
      "return": "2027-01-09",
-     "price": 4661,
+     "price": 4640,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-01-10",
-     "return": "2027-01-15",
-     "price": 4363,
+     "return": "2027-01-13",
+     "price": 4751,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-01-31",
+     "return": "2027-02-06",
+     "price": 6444,
+     "airlines": "",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-01",
      "return": "2027-02-04",
-     "price": 7227,
+     "price": 7195,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-02",
@@ -1155,10 +1451,10 @@
     {
      "depart": "2027-03-01",
      "return": "2027-03-04",
-     "price": 5483,
+     "price": 5459,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-03",
@@ -1219,18 +1515,18 @@
     {
      "depart": "2027-03-30",
      "return": "2027-04-02",
-     "price": 5394,
+     "price": 5370,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-01",
      "return": "2027-04-04",
-     "price": 8292,
+     "price": 8255,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-04-05",
@@ -1299,10 +1595,138 @@
     {
      "depart": "2027-05-01",
      "return": "2027-05-04",
-     "price": 5975,
+     "price": 5949,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-04",
+     "return": "2027-05-10",
+     "price": 5948,
+     "airlines": "泰越捷（VZ）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-10",
+     "return": "2027-05-17",
+     "price": 6084,
+     "airlines": "泰國亞航（FD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-13",
+     "return": "2027-05-19",
+     "price": 5948,
+     "airlines": "泰越捷（VZ）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-17",
+     "return": "2027-05-24",
+     "price": 6083,
+     "airlines": "泰國亞航（FD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-01",
+     "return": "2027-06-08",
+     "price": 5985,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-02",
+     "return": "2027-06-08",
+     "price": 5985,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-03",
+     "return": "2027-06-08",
+     "price": 5985,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-04",
+     "return": "2027-06-08",
+     "price": 6089,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-05",
+     "return": "2027-06-08",
+     "price": 6030,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-07",
+     "return": "2027-06-12",
+     "price": 6258,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-10",
+     "return": "2027-06-17",
+     "price": 6270,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-12",
+     "return": "2027-06-18",
+     "price": 6270,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-13",
+     "return": "2027-06-20",
+     "price": 6270,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-16",
+     "return": "2027-06-23",
+     "price": 5985,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-17",
+     "return": "2027-06-23",
+     "price": 5985,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-18",
+     "return": "2027-06-23",
+     "price": 5979,
+     "airlines": "樂桃航空（MM）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-07-21",
@@ -1315,10 +1739,10 @@
     {
      "depart": "2027-08-01",
      "return": "2027-08-04",
-     "price": 6759,
+     "price": 6729,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-08-12",
@@ -1339,18 +1763,18 @@
     {
      "depart": "2027-10-15",
      "return": "2027-10-18",
-     "price": 5996,
+     "price": 5969,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-10-21",
      "return": "2027-10-24",
-     "price": 7406,
+     "price": 7374,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-10-30",
@@ -1363,10 +1787,10 @@
     {
      "depart": "2027-12-01",
      "return": "2027-12-04",
-     "price": 10986,
+     "price": 10937,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -1390,19 +1814,19 @@
    "trip": "round-trip",
    "region": "東南亞",
    "target_price": null,
-   "n": 60,
-   "mean": 7045,
-   "sd": 427,
-   "hist_min": 5940,
-   "threshold": 6192,
-   "soft_threshold": 6405,
+   "n": 66,
+   "mean": 6965,
+   "sd": 462,
+   "hist_min": 5858,
+   "threshold": 6041,
+   "soft_threshold": 6272,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-23T09:42:11+08:00",
+    "checked_at": "2026-12-23T21:18:39+08:00",
     "point": "TPE-BKK",
     "depart": "2027-09-13",
     "return": "2027-09-18",
-    "price": 5983,
+    "price": 5858,
     "airlines": "",
     "stops": 0,
     "airports": "TPE-BKK",
@@ -1430,18 +1854,18 @@
     {
      "depart": "2027-01-06",
      "return": "2027-01-11",
-     "price": 7485,
+     "price": 7452,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-01-07",
      "return": "2027-01-10",
-     "price": 7173,
+     "price": 7141,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-01-12",
@@ -1542,10 +1966,10 @@
     {
      "depart": "2027-02-25",
      "return": "2027-03-01",
-     "price": 9182,
-     "airlines": "泰獅航（SL）",
+     "price": 9148,
+     "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-02",
@@ -1590,10 +2014,10 @@
     {
      "depart": "2027-03-15",
      "return": "2027-03-22",
-     "price": 7107,
+     "price": 7075,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-20",
@@ -1708,28 +2132,76 @@
      "checked_at": "2026-12-22T22:52:15+08:00"
     },
     {
+     "depart": "2027-05-05",
+     "return": "2027-05-08",
+     "price": 6411,
+     "airlines": "泰國亞航（FD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-09",
+     "return": "2027-05-16",
+     "price": 6235,
+     "airlines": "泰國亞航（FD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-15",
+     "return": "2027-05-22",
+     "price": 6358,
+     "airlines": "泰國亞航（FD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-19",
+     "return": "2027-05-22",
+     "price": 6391,
+     "airlines": "泰國亞航（FD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-22",
+     "return": "2027-05-29",
+     "price": 6301,
+     "airlines": "泰國亞航（FD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-28",
+     "return": "2027-06-04",
+     "price": 6393,
+     "airlines": "泰國亞航（FD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
      "depart": "2027-08-11",
      "return": "2027-08-16",
-     "price": 6953,
+     "price": 6923,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-09-13",
      "return": "2027-09-18",
-     "price": 5983,
+     "price": 5858,
      "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-10-01",
      "return": "2027-10-04",
-     "price": 6960,
-     "airlines": "泰越捷（VZ）",
+     "price": 6934,
+     "airlines": "",
      "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -1743,7 +2215,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 5983
+     "min": 5858
     }
    ],
    "google": null
@@ -1757,25 +2229,25 @@
    "trip": "round-trip",
    "region": "東南亞",
    "target_price": null,
-   "n": 54,
-   "mean": 9009,
-   "sd": 993,
-   "hist_min": 8027,
-   "threshold": 7023,
-   "soft_threshold": 7520,
+   "n": 60,
+   "mean": 8950,
+   "sd": 965,
+   "hist_min": 7626,
+   "threshold": 7020,
+   "soft_threshold": 7502,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-23T09:25:03+08:00",
+    "checked_at": "2026-12-23T21:18:39+08:00",
     "point": "TPE-KUL",
-    "depart": "2027-01-13",
-    "return": "2027-01-17",
-    "price": 8069,
+    "depart": "2027-05-07",
+    "return": "2027-05-11",
+    "price": 7626,
     "airlines": "亞洲航空（AK）",
     "stops": 0,
     "airports": "TPE-KUL",
     "link": "",
-    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20KUL%20on%202027-01-13%20through%202027-01-17",
-    "aviasales": "https://www.aviasales.com/search/TPE1301KUL17011?marker=826825"
+    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20KUL%20on%202027-05-07%20through%202027-05-11",
+    "aviasales": "https://www.aviasales.com/search/TPE0705KUL11051?marker=826825"
    },
    "calendar": [
     {
@@ -1845,10 +2317,10 @@
     {
      "depart": "2027-02-01",
      "return": "2027-02-07",
-     "price": 10082,
+     "price": 10037,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-02",
@@ -1933,10 +2405,10 @@
     {
      "depart": "2027-03-04",
      "return": "2027-03-08",
-     "price": 8220,
-     "airlines": "酷航（TR）",
+     "price": 8190,
+     "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-05",
@@ -2067,12 +2539,60 @@
      "checked_at": "2026-12-22T22:52:15+08:00"
     },
     {
+     "depart": "2027-05-03",
+     "return": "2027-05-09",
+     "price": 8696,
+     "airlines": "亞洲航空（AK）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-05",
+     "return": "2027-05-11",
+     "price": 8195,
+     "airlines": "亞洲航空（AK）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-06",
+     "return": "2027-05-11",
+     "price": 8898,
+     "airlines": "峇迪航空（OD）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-07",
+     "return": "2027-05-11",
+     "price": 7626,
+     "airlines": "亞洲航空（AK）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-09",
+     "return": "2027-05-13",
+     "price": 9219,
+     "airlines": "亞洲航空（AK）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-10",
+     "return": "2027-05-13",
+     "price": 8223,
+     "airlines": "亞洲航空（AK）",
+     "stops": 0,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
      "depart": "2027-12-04",
      "return": "2027-12-08",
-     "price": 11077,
+     "price": 11027,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -2086,7 +2606,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 8069
+     "min": 7626
     }
    ],
    "google": null
@@ -2100,25 +2620,25 @@
    "trip": "round-trip",
    "region": "紐澳",
    "target_price": null,
-   "n": 52,
-   "mean": 26176,
-   "sd": 11855,
-   "hist_min": 15417,
-   "threshold": 2467,
-   "soft_threshold": 8394,
+   "n": 60,
+   "mean": 22322,
+   "sd": 8508,
+   "hist_min": 14994,
+   "threshold": 5306,
+   "soft_threshold": 9560,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-23T09:25:03+08:00",
+    "checked_at": "2026-12-23T21:18:39+08:00",
     "point": "TPE-SYD",
-    "depart": "2027-02-24",
-    "return": "2027-03-03",
-    "price": 15417,
-    "airlines": "酷航（TR）",
+    "depart": "2027-02-25",
+    "return": "2027-03-02",
+    "price": 14994,
+    "airlines": "",
     "stops": 1,
     "airports": "TPE-SYD",
     "link": "",
-    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20SYD%20on%202027-02-24%20through%202027-03-03",
-    "aviasales": "https://www.aviasales.com/search/TPE2402SYD03031?marker=826825"
+    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20SYD%20on%202027-02-25%20through%202027-03-02",
+    "aviasales": "https://www.aviasales.com/search/TPE2502SYD02031?marker=826825"
    },
    "calendar": [
     {
@@ -2268,10 +2788,10 @@
     {
      "depart": "2027-02-25",
      "return": "2027-03-02",
-     "price": 16113,
+     "price": 14994,
      "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-26",
@@ -2432,6 +2952,70 @@
      "airlines": "",
      "stops": 1,
      "checked_at": "2026-12-22T22:52:15+08:00"
+    },
+    {
+     "depart": "2027-05-04",
+     "return": "2027-05-17",
+     "price": 15758,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-05",
+     "return": "2027-05-17",
+     "price": 15798,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-07",
+     "return": "2027-05-17",
+     "price": 15805,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-09",
+     "return": "2027-05-17",
+     "price": 15875,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-10",
+     "return": "2027-05-17",
+     "price": 15817,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-11",
+     "return": "2027-05-17",
+     "price": 15834,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-13",
+     "return": "2027-05-19",
+     "price": 15972,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-14",
+     "return": "2027-05-19",
+     "price": 16014,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -2445,7 +3029,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 15417
+     "min": 14994
     }
    ],
    "google": null
@@ -2459,25 +3043,25 @@
    "trip": "round-trip",
    "region": "紐澳",
    "target_price": null,
-   "n": 38,
-   "mean": 26677,
-   "sd": 14536,
-   "hist_min": 15206,
-   "threshold": -2394,
-   "soft_threshold": 4873,
+   "n": 53,
+   "mean": 20161,
+   "sd": 8262,
+   "hist_min": 13755,
+   "threshold": 3636,
+   "soft_threshold": 7767,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-23T09:25:03+08:00",
+    "checked_at": "2026-12-23T21:18:39+08:00",
     "point": "TPE-MEL",
-    "depart": "2027-02-24",
-    "return": "2027-03-04",
-    "price": 15206,
-    "airlines": "酷航（TR）",
+    "depart": "2027-03-02",
+    "return": "2027-03-08",
+    "price": 13755,
+    "airlines": "",
     "stops": 1,
     "airports": "TPE-MEL",
     "link": "",
-    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20MEL%20on%202027-02-24%20through%202027-03-04",
-    "aviasales": "https://www.aviasales.com/search/TPE2402MEL04031?marker=826825"
+    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20MEL%20on%202027-03-02%20through%202027-03-08",
+    "aviasales": "https://www.aviasales.com/search/TPE0203MEL08031?marker=826825"
    },
    "calendar": [
     {
@@ -2586,11 +3170,11 @@
     },
     {
      "depart": "2027-02-17",
-     "return": "2027-03-02",
-     "price": 15361,
-     "airlines": "酷航（TR）",
+     "return": "2027-02-23",
+     "price": 14164,
+     "airlines": "",
      "stops": 1,
-     "checked_at": "2026-12-23T09:25:03+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-18",
@@ -2642,11 +3226,11 @@
     },
     {
      "depart": "2027-03-02",
-     "return": "2027-03-12",
-     "price": 28652,
-     "airlines": "中華航空（CI）",
-     "stops": 0,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "return": "2027-03-08",
+     "price": 13755,
+     "airlines": "",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-03-03",
@@ -2759,6 +3343,110 @@
      "airlines": "",
      "stops": 1,
      "checked_at": "2026-12-22T22:52:15+08:00"
+    },
+    {
+     "depart": "2027-05-03",
+     "return": "2027-05-17",
+     "price": 15854,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-04",
+     "return": "2027-05-17",
+     "price": 15808,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-08",
+     "return": "2027-05-17",
+     "price": 15870,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-10",
+     "return": "2027-05-24",
+     "price": 15821,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-11",
+     "return": "2027-05-24",
+     "price": 15869,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-14",
+     "return": "2027-05-26",
+     "price": 15881,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-18",
+     "return": "2027-05-26",
+     "price": 15847,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-25",
+     "return": "2027-07-08",
+     "price": 16193,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-26",
+     "return": "2027-07-08",
+     "price": 16110,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-27",
+     "return": "2027-07-08",
+     "price": 16110,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-28",
+     "return": "2027-07-12",
+     "price": 15979,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-29",
+     "return": "2027-07-12",
+     "price": 16053,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-30",
+     "return": "2027-07-14",
+     "price": 15972,
+     "airlines": "酷航（TR）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -2772,7 +3460,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 15206
+     "min": 13755
     }
    ],
    "google": null
@@ -2786,25 +3474,25 @@
    "trip": "round-trip",
    "region": "紐澳",
    "target_price": null,
-   "n": 35,
-   "mean": 29936,
-   "sd": 1873,
+   "n": 54,
+   "mean": 29367,
+   "sd": 2198,
    "hist_min": 25404,
-   "threshold": 26191,
-   "soft_threshold": 27127,
+   "threshold": 24972,
+   "soft_threshold": 26070,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-22T22:52:15+08:00",
+    "checked_at": "2026-12-23T21:18:39+08:00",
     "point": "TPE-AKL",
-    "depart": "2027-03-02",
-    "return": "2027-03-08",
-    "price": 25427,
-    "airlines": "",
+    "depart": "2027-05-21",
+    "return": "2027-05-28",
+    "price": 25422,
+    "airlines": "東方航空（MU）",
     "stops": 1,
     "airports": "TPE-AKL",
     "link": "",
-    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-03-02%20through%202027-03-08",
-    "aviasales": "https://www.aviasales.com/search/TPE0203AKL08031?marker=826825"
+    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-21%20through%202027-05-28",
+    "aviasales": "https://www.aviasales.com/search/TPE2105AKL28051?marker=826825"
    },
    "calendar": [
     {
@@ -3078,6 +3766,158 @@
      "airlines": "星宇航空（JX）",
      "stops": 0,
      "checked_at": "2026-12-23T09:42:11+08:00"
+    },
+    {
+     "depart": "2027-05-04",
+     "return": "2027-05-13",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-07",
+     "return": "2027-05-18",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-10",
+     "return": "2027-05-23",
+     "price": 25486,
+     "airlines": "東方航空（MU）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-12",
+     "return": "2027-05-19",
+     "price": 25878,
+     "airlines": "東方航空（MU）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-13",
+     "return": "2027-05-26",
+     "price": 25878,
+     "airlines": "東方航空（MU）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-15",
+     "return": "2027-05-21",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-16",
+     "return": "2027-05-28",
+     "price": 28302,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-17",
+     "return": "2027-05-24",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-18",
+     "return": "2027-05-27",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-19",
+     "return": "2027-05-26",
+     "price": 25878,
+     "airlines": "東方航空（MU）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-20",
+     "return": "2027-06-03",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-21",
+     "return": "2027-05-28",
+     "price": 25422,
+     "airlines": "東方航空（MU）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-28",
+     "return": "2027-06-03",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-03",
+     "return": "2027-06-15",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-05",
+     "return": "2027-06-18",
+     "price": 28743,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-07",
+     "return": "2027-06-15",
+     "price": 28747,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-08",
+     "return": "2027-06-22",
+     "price": 28747,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-09",
+     "return": "2027-06-17",
+     "price": 28747,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-10",
+     "return": "2027-06-17",
+     "price": 28714,
+     "airlines": "國泰航空（CX）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -3087,7 +3927,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 27635
+     "min": 25422
     }
    ],
    "google": null
@@ -3101,19 +3941,19 @@
    "trip": "round-trip",
    "region": "歐洲",
    "target_price": null,
-   "n": 38,
-   "mean": 34026,
-   "sd": 9639,
+   "n": 49,
+   "mean": 32243,
+   "sd": 8087,
    "hist_min": 21910,
-   "threshold": 14749,
-   "soft_threshold": 19568,
+   "threshold": 16069,
+   "soft_threshold": 20112,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-23T09:42:11+08:00",
+    "checked_at": "2026-12-23T21:18:39+08:00",
     "point": "TPE-LON",
     "depart": "2027-01-20",
     "return": "2027-01-27",
-    "price": 22067,
+    "price": 21968,
     "airlines": "",
     "stops": 2,
     "airports": "TPE-LON",
@@ -3187,12 +4027,20 @@
      "checked_at": "2026-12-22T22:52:15+08:00"
     },
     {
-     "depart": "2027-01-20",
-     "return": "2027-01-27",
-     "price": 22067,
+     "depart": "2027-01-12",
+     "return": "2027-01-23",
+     "price": 25535,
      "airlines": "",
      "stops": 2,
-     "checked_at": "2026-12-23T09:42:11+08:00"
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-01-20",
+     "return": "2027-01-27",
+     "price": 21968,
+     "airlines": "",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     },
     {
      "depart": "2027-02-01",
@@ -3385,6 +4233,86 @@
      "airlines": "香港快運（UO）",
      "stops": 2,
      "checked_at": "2026-12-23T09:42:11+08:00"
+    },
+    {
+     "depart": "2027-05-05",
+     "return": "2027-05-13",
+     "price": 29858,
+     "airlines": "酷航（TR）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-06",
+     "return": "2027-05-17",
+     "price": 28672,
+     "airlines": "香港快運（UO）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-07",
+     "return": "2027-05-17",
+     "price": 29801,
+     "airlines": "酷航（TR）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-08",
+     "return": "2027-05-17",
+     "price": 28698,
+     "airlines": "香港快運（UO）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-09",
+     "return": "2027-05-17",
+     "price": 28695,
+     "airlines": "香港快運（UO）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-12",
+     "return": "2027-05-25",
+     "price": 28552,
+     "airlines": "香港快運（UO）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-25",
+     "return": "2027-06-04",
+     "price": 28586,
+     "airlines": "香港快運（UO）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-01",
+     "return": "2027-06-10",
+     "price": 27666,
+     "airlines": "香港快運（UO）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-02",
+     "return": "2027-06-10",
+     "price": 27672,
+     "airlines": "香港快運（UO）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-03",
+     "return": "2027-06-10",
+     "price": 28983,
+     "airlines": "酷航（TR）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -3398,7 +4326,7 @@
     },
     {
      "date": "2026-12-23",
-     "min": 22067
+     "min": 21968
     }
    ],
    "google": null
@@ -3412,12 +4340,12 @@
    "trip": "round-trip",
    "region": "歐洲",
    "target_price": null,
-   "n": 30,
-   "mean": 37643,
-   "sd": 7876,
+   "n": 38,
+   "mean": 35699,
+   "sd": 8003,
    "hist_min": 24062,
-   "threshold": 21892,
-   "soft_threshold": 25830,
+   "threshold": 19693,
+   "soft_threshold": 23695,
    "ready": true,
    "best": {
     "checked_at": "2026-12-23T09:25:03+08:00",
@@ -3672,6 +4600,70 @@
      "airlines": "廈門航空（MF）",
      "stops": 2,
      "checked_at": "2026-12-23T09:42:11+08:00"
+    },
+    {
+     "depart": "2027-05-05",
+     "return": "2027-05-18",
+     "price": 26637,
+     "airlines": "廈門航空（MF）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-07",
+     "return": "2027-05-18",
+     "price": 26637,
+     "airlines": "廈門航空（MF）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-16",
+     "return": "2027-05-29",
+     "price": 29997,
+     "airlines": "廈門航空（MF）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-26",
+     "return": "2027-06-03",
+     "price": 26986,
+     "airlines": "廈門航空（MF）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-05-28",
+     "return": "2027-06-10",
+     "price": 29431,
+     "airlines": "廈門航空（MF）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-02",
+     "return": "2027-06-15",
+     "price": 26026,
+     "airlines": "廈門航空（MF）",
+     "stops": 2,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-04",
+     "return": "2027-06-12",
+     "price": 29439,
+     "airlines": "廈門航空（MF）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
+    },
+    {
+     "depart": "2027-06-09",
+     "return": "2027-06-17",
+     "price": 32113,
+     "airlines": "廈門航空（MF）",
+     "stops": 1,
+     "checked_at": "2026-12-23T21:18:39+08:00"
     }
    ],
    "daily": [
@@ -3688,6 +4680,66 @@
   }
  ],
  "alerts": [
+  {
+   "at": "2026-12-23T21:18:39+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-05-12",
+   "return": "2027-05-19",
+   "price": 25878,
+   "airlines": "東方航空（MU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-12%20through%202027-05-19",
+   "aviasales": "https://www.aviasales.com/search/TPE1205AKL19051?marker=826825"
+  },
+  {
+   "at": "2026-12-23T21:18:39+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-05-10",
+   "return": "2027-05-23",
+   "price": 25486,
+   "airlines": "東方航空（MU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-10%20through%202027-05-23",
+   "aviasales": "https://www.aviasales.com/search/TPE1005AKL23051?marker=826825"
+  },
+  {
+   "at": "2026-12-23T21:18:39+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-05-21",
+   "return": "2027-05-28",
+   "price": 25422,
+   "airlines": "東方航空（MU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-21%20through%202027-05-28",
+   "aviasales": "https://www.aviasales.com/search/TPE2105AKL28051?marker=826825"
+  },
+  {
+   "at": "2026-12-23T21:18:39+08:00",
+   "point": "TPE-BKK",
+   "name": "曼谷",
+   "depart": "2027-05-09",
+   "return": "2027-05-16",
+   "price": 6235,
+   "airlines": "泰國亞航（FD）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20BKK%20on%202027-05-09%20through%202027-05-16",
+   "aviasales": "https://www.aviasales.com/search/TPE0905BKK16051?marker=826825"
+  },
+  {
+   "at": "2026-12-23T21:18:39+08:00",
+   "point": "TPE-OKA",
+   "name": "沖繩",
+   "depart": "2027-03-03",
+   "return": "2027-03-10",
+   "price": 4918,
+   "airlines": "泰國越捷航空 / 臺灣虎航",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OKA%20on%202027-03-03%20through%202027-03-10",
+   "aviasales": "https://www.aviasales.com/search/TPE0303OKA10031?marker=826825"
+  },
   {
    "at": "2026-12-23T09:42:11+08:00",
    "point": "TPE-AKL",
