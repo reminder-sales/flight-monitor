@@ -1118,19 +1118,43 @@ def run(fake: bool = False) -> int:
                 print(f"  ✓ {src_label} {p['origin']}⇄{p['dest']} {month}：{len(trips)} 天，最低 {fmt(min(t['price'] for t in trips))}")
         print(f"  {src_label} 本次共補入 {src_days} 個出發日")
 
-    # 統一整理這次所有來源的新票價並檢查特價通知
-    new_rows, alerts = [], []
-    for (pid, depart), t in sorted(run_best.items()):
+    # 先將這次所有來源的新票價寫入歷史紀錄，再用最新統計判斷通知（與網頁門檻完全同步）
+    new_rows = [
+        {"checked_at": now.isoformat(), "point": pid, **t}
+        for (pid, _depart), t in sorted(run_best.items())
+    ]
+
+    history.extend(new_rows)
+    kept_history = [r for r in history if r["checked_at"] >= since]
+    pruned = len(history) - len(kept_history)
+    if pruned > 0 or csv_needs_upgrade():
+        save_history(kept_history)
+        if pruned > 0:
+            print(f"  🧹 已自動清理 {pruned} 筆超過 {acfg.get('history_days', 365)} 天的舊紀錄")
+    else:
+        append_history(new_rows)
+    history = kept_history
+
+    stats_after = {p["id"]: point_stats(history, p["id"], since) for p in points}
+    # 候選名單：這次新查到的票價 + 各航線尚未出發的最新價格（確保剛滿門檻或剛降價就立刻通知）
+    candidates: dict[tuple[str, str], dict] = {}
+    for r in history:
+        if r["depart"] >= today and r["point"] in pts_by_id:
+            candidates[(r["point"], r["depart"])] = r
+    for r in new_rows:
+        candidates[(r["point"], r["depart"])] = r
+
+    alerts = []
+    min_samples = acfg.get("min_samples", 30)
+    for (pid, depart), row in sorted(candidates.items()):
         p = pts_by_id[pid]
-        st = stats[pid]
+        st = stats_after[pid]
         th = threshold(st, k)
         th_soft = threshold(st, k_soft) if k_soft is not None else None
-        row = {"checked_at": now.isoformat(), "point": pid, **t}
-        new_rows.append(row)
-        price = t["price"]
+        price = row["price"]
         reasons = []
         tier = None
-        ready = st["n"] >= acfg.get("min_samples", 30)
+        ready = st["n"] >= min_samples
         if ready and th is not None and price < th:
             reasons.append(f"超特價：低於平均 {fmt(st['mean'])} − {k:g} 倍標準差（門檻 {fmt(th)}）")
             tier = "strong"
@@ -1146,17 +1170,6 @@ def run(fake: bool = False) -> int:
                            "tier": tier or "strong",
                            "prev": last_seen.get((pid, depart)),
                            "mean": st["mean"]})
-
-    history.extend(new_rows)
-    kept_history = [r for r in history if r["checked_at"] >= since]
-    pruned = len(history) - len(kept_history)
-    if pruned > 0 or csv_needs_upgrade():
-        save_history(kept_history)
-        if pruned > 0:
-            print(f"  🧹 已自動清理 {pruned} 筆超過 {acfg.get('history_days', 365)} 天的舊紀錄")
-    else:
-        append_history(new_rows)
-    history = kept_history
 
     # 同一條路線一次最多通知 3 筆最便宜的，避免手機被洗版
     alerts.sort(key=lambda a: a["row"]["price"])
