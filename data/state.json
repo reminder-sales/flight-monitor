@@ -3,7 +3,7 @@
  "alerted": {},
  "alerts": [],
  "last_run": {
-  "at": "2026-12-22T22:52:15+08:00",
+  "at": "2026-12-23T09:25:03+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
@@ -14,6 +14,6 @@
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 18,
- "kiwi_mcp_cursor": 18
+ "trip_mcp_cursor": 36,
+ "kiwi_mcp_cursor": 36
 }
