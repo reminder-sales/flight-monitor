@@ -2,8 +2,19 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="機票監控">
+<meta name="description" content="自動追蹤台灣出發熱門航線票價走勢，出現低價特價機票立即掌握。">
 <title>機票監控</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
   (function () {
       var script = document.createElement("script");
@@ -32,8 +43,25 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--ink);
-         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif; }
-  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif;
+         -webkit-tap-highlight-color: transparent; }
+  main { max-width: 960px; margin: 0 auto;
+         padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  .top-bar h1 { margin: 0; }
+  .install-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+                 border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+                 border-radius: 99px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600;
+                 cursor: pointer; white-space: nowrap; }
+  .install-btn:hover { border-color: var(--series); color: var(--series); }
+  .install-guide { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+                   padding: 12px 14px; margin-top: 12px; font-size: 13px; }
+  .install-guide-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .install-guide-close { border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 13px; cursor: pointer; padding: 2px 6px; }
+  .install-guide-close:hover { color: var(--ink); }
+  .install-guide ol { margin: 4px 0 0; padding-left: 20px; }
+  .install-guide li { margin: 3px 0; }
+  .install-guide .alt-os { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--ink-2); font-size: 12px; }
   h1 { font-size: 24px; margin: 0 0 4px; }
   h2 { font-size: 18px; margin: 32px 0 12px; }
   .sub { color: var(--ink-2); font-size: 13px; }
@@ -127,8 +155,18 @@
 </head>
 <body>
 <main>
-  <h1>✈️ 機票監控</h1>
+  <div class="top-bar">
+    <h1>✈️ 機票監控</h1>
+    <button type="button" class="install-btn" id="installBtn">📱 加到手機桌面</button>
+  </div>
   <div class="sub" id="meta">載入中…</div>
+  <div class="install-guide" id="installGuide" hidden>
+    <div class="install-guide-head">
+      <b>加到手機桌面，點開就像 App</b>
+      <button type="button" class="install-guide-close" id="closeInstallGuide" aria-label="關閉">✕</button>
+    </div>
+    <div id="installSteps"></div>
+  </div>
 
   <details class="sub-card" id="subscribe" hidden>
     <summary>
@@ -472,6 +510,56 @@ function niceTicks(lo, hi, n) {
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(v);
   return out;
 }
+
+(function setupHomeScreen() {
+  const btn = $("#installBtn"), guide = $("#installGuide"), steps = $("#installSteps");
+  if (!btn || !guide || !steps) return;
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone) { btn.hidden = true; return; }
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const iosHtml = `<ol>
+    <li>用 <b>Safari</b> 打開本頁，點最下方的「<b>分享</b>」按鈕（方框＋向上箭頭）。</li>
+    <li>往下滑點選「<b>加入主畫面</b>」，再按右上角「<b>新增</b>」就完成了。</li>
+  </ol>`;
+  const androidHtml = `<ol>
+    <li>用 <b>Chrome</b> 打開本頁，點右上角「<b>⋮</b>」選單。</li>
+    <li>點選「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」，按確認即可。</li>
+  </ol>`;
+  steps.innerHTML = isIOS
+    ? `<div><b>iPhone / iPad 步驟：</b>${iosHtml}</div><div class="alt-os">Android 手機：點 Chrome 右上角「⋮」→「加到主畫面」。</div>`
+    : `<div><b>Android 手機步驟：</b>${androidHtml}</div><div class="alt-os">iPhone 手機：用 Safari 打開 → 點下方「分享」→「加入主畫面」。</div>`;
+
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    btn.hidden = true;
+    guide.hidden = true;
+  });
+
+  btn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const res = await deferredPrompt.userChoice.catch(() => null);
+      deferredPrompt = null;
+      if (res?.outcome === "accepted") { btn.hidden = true; guide.hidden = true; }
+      return;
+    }
+    guide.hidden = !guide.hidden;
+  });
+  $("#closeInstallGuide")?.addEventListener("click", () => { guide.hidden = true; });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+})();
 </script>
 </body>
 </html>
