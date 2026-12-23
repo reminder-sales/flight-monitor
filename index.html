@@ -102,15 +102,16 @@
          white-space: nowrap; display: none; z-index: 2; }
   .tip b { font-size: 14px; }
   .links { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; margin: 10px 0 8px; font-size: 13px; }
-  .btn-book { display: inline-flex; align-items: center; gap: 4px; background: var(--series); color: #fff;
-              font-weight: 600; font-size: 13px; padding: 6px 14px; border-radius: 99px; text-decoration: none; white-space: nowrap; }
+  .btn-book { display: inline-flex; align-items: center; justify-content: center; gap: 4px; background: var(--series); color: #fff;
+              font-weight: 600; font-size: 13px; line-height: 1; height: 32px; padding: 0 14px; border-radius: 16px;
+              text-decoration: none; white-space: nowrap; -webkit-appearance: none; appearance: none; background-clip: padding-box; }
   .btn-book:hover { opacity: .9; }
   .btn-book.alt { background: var(--surface); color: var(--series); border: 1px solid var(--series); }
   .btn-book.alt:hover { background: var(--series-soft); opacity: 1; }
   .link-ref { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; font-size: 13px; white-space: nowrap; }
   .link-ref:hover { color: var(--ink); }
   .alert-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 4px; }
-  .alert-actions .btn-book { padding: 3px 10px; font-size: 12px; }
+  .alert-actions .btn-book { height: 26px; padding: 0 11px; font-size: 12px; border-radius: 13px; }
   .extras { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin: 4px 0 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12px; }
   .chip-link { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 99px;
                border: 1px solid var(--line); background: var(--page); color: var(--ink);
@@ -150,6 +151,7 @@
   @media (max-width: 600px) {
     .row { grid-template-columns: 1fr auto; }
     .row .hide-sm { display: none; }
+    .row .chip { justify-self: start; }
   }
 </style>
 </head>
@@ -323,7 +325,7 @@ function render() {
   $("#alerts").innerHTML = d.alerts.length ? d.alerts.slice(0, 8).map(a => `
     <div class="alert">
       <div><b>${esc(a.name)}</b> ${a.tier === "soft" ? '<span class="chip soft">偏便宜</span> ' : a.tier === "strong" ? '<span class="chip deal">超特價</span> ' : ""}<span class="sub">${esc(a.point.replaceAll("-", " → "))}</span><br>
-        <span class="sub">出發 ${a.depart}・回程 ${a.return}・${esc(a.airlines)}・通知於 ${a.at.slice(5, 16).replace("T", " ")}</span></div>
+        <span class="sub">出發 ${a.depart}・回程 ${a.return}${a.airlines ? "・" + esc(a.airlines) : ""}・通知於 ${a.at.slice(5, 16).replace("T", " ")}</span></div>
       <div class="num" style="text-align:right"><b>${fmt(a.price)}</b>
         <div class="alert-actions">
           ${a.trip ? `<a class="btn-book" href="${esc(a.trip)}" target="_blank" rel="noopener">Trip.com 訂票 ↗</a>` : ""}
