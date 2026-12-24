@@ -2,14 +2,14 @@
  "cursor": 0,
  "alerted": {
   "TPE-OKA|2027-01-10": {
-   "price": 4363,
-   "at": "2026-12-23T09:42:11+08:00",
-   "tier": "soft"
+   "price": 4563,
+   "at": "2026-12-24T21:17:44+08:00",
+   "tier": "strong"
   },
   "TPE-OKA|2027-01-05": {
-   "price": 4661,
-   "at": "2026-12-23T09:42:11+08:00",
-   "tier": "soft"
+   "price": 4628,
+   "at": "2026-12-24T21:17:44+08:00",
+   "tier": "strong"
   },
   "TPE-BKK|2027-09-13": {
    "price": 5983,
@@ -78,13 +78,13 @@
   },
   "TPE-OSA|2026-12-29": {
    "price": 7137,
-   "at": "2026-12-24T09:22:38+08:00",
-   "tier": "soft"
+   "at": "2026-12-24T21:17:44+08:00",
+   "tier": "strong"
   },
   "TPE-OSA|2027-06-07": {
-   "price": 7243,
-   "at": "2026-12-24T09:22:38+08:00",
-   "tier": "soft"
+   "price": 7188,
+   "at": "2026-12-24T21:17:44+08:00",
+   "tier": "strong"
   },
   "TPE-AKL|2027-05-13": {
    "price": 25878,
@@ -95,6 +95,26 @@
    "price": 25878,
    "at": "2026-12-24T09:22:38+08:00",
    "tier": "soft"
+  },
+  "TPE-OSA|2027-04-12": {
+   "price": 7353,
+   "at": "2026-12-24T21:17:44+08:00",
+   "tier": "soft"
+  },
+  "TPE-KUL|2027-05-07": {
+   "price": 7626,
+   "at": "2026-12-24T21:17:44+08:00",
+   "tier": "soft"
+  },
+  "TPE-MEL|2027-03-02": {
+   "price": 13720,
+   "at": "2026-12-24T21:17:44+08:00",
+   "tier": "strong"
+  },
+  "TPE-MEL|2027-02-17": {
+   "price": 14128,
+   "at": "2026-12-24T21:17:44+08:00",
+   "tier": "strong"
   }
  },
  "alerts": [
@@ -325,20 +345,116 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-19%20through%202027-05-26",
    "aviasales": "https://www.aviasales.com/search/TPE1905AKL26051?marker=826825"
+  },
+  {
+   "at": "2026-12-24T21:17:44+08:00",
+   "point": "TPE-OKA",
+   "name": "沖繩",
+   "depart": "2027-01-10",
+   "return": "2027-01-15",
+   "price": 4563,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OKA%20on%202027-01-10%20through%202027-01-15",
+   "aviasales": "https://www.aviasales.com/search/TPE1001OKA15011?marker=826825"
+  },
+  {
+   "at": "2026-12-24T21:17:44+08:00",
+   "point": "TPE-OKA",
+   "name": "沖繩",
+   "depart": "2027-01-05",
+   "return": "2027-01-09",
+   "price": 4628,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OKA%20on%202027-01-05%20through%202027-01-09",
+   "aviasales": "https://www.aviasales.com/search/TPE0501OKA09011?marker=826825"
+  },
+  {
+   "at": "2026-12-24T21:17:44+08:00",
+   "point": "TPE-OSA",
+   "name": "大阪",
+   "depart": "2026-12-29",
+   "return": "2027-01-05",
+   "price": 7137,
+   "airlines": "泰國越捷航空 / 馬來西亞亞洲航空公司",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202026-12-29%20through%202027-01-05",
+   "aviasales": "https://www.aviasales.com/search/TPE2912OSA05011?marker=826825"
+  },
+  {
+   "at": "2026-12-24T21:17:44+08:00",
+   "point": "TPE-OSA",
+   "name": "大阪",
+   "depart": "2027-06-07",
+   "return": "2027-06-14",
+   "price": 7188,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202027-06-07%20through%202027-06-14",
+   "aviasales": "https://www.aviasales.com/search/TPE0706OSA14061?marker=826825"
+  },
+  {
+   "at": "2026-12-24T21:17:44+08:00",
+   "point": "TPE-OSA",
+   "name": "大阪",
+   "depart": "2027-04-12",
+   "return": "2027-04-19",
+   "price": 7353,
+   "airlines": "",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202027-04-12%20through%202027-04-19",
+   "aviasales": "https://www.aviasales.com/search/TPE1204OSA19041?marker=826825"
+  },
+  {
+   "at": "2026-12-24T21:17:44+08:00",
+   "point": "TPE-KUL",
+   "name": "吉隆坡",
+   "depart": "2027-05-07",
+   "return": "2027-05-11",
+   "price": 7626,
+   "airlines": "亞洲航空（AK）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20KUL%20on%202027-05-07%20through%202027-05-11",
+   "aviasales": "https://www.aviasales.com/search/TPE0705KUL11051?marker=826825"
+  },
+  {
+   "at": "2026-12-24T21:17:44+08:00",
+   "point": "TPE-MEL",
+   "name": "墨爾本",
+   "depart": "2027-03-02",
+   "return": "2027-03-08",
+   "price": 13720,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20MEL%20on%202027-03-02%20through%202027-03-08",
+   "aviasales": "https://www.aviasales.com/search/TPE0203MEL08031?marker=826825"
+  },
+  {
+   "at": "2026-12-24T21:17:44+08:00",
+   "point": "TPE-MEL",
+   "name": "墨爾本",
+   "depart": "2027-02-17",
+   "return": "2027-02-23",
+   "price": 14128,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20MEL%20on%202027-02-17%20through%202027-02-23",
+   "aviasales": "https://www.aviasales.com/search/TPE1702MEL23021?marker=826825"
   }
  ],
  "last_run": {
-  "at": "2026-12-24T09:22:38+08:00",
+  "at": "2026-12-24T21:17:44+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 7
+  "alerts": 8
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 90,
- "kiwi_mcp_cursor": 90
+ "trip_mcp_cursor": 108,
+ "kiwi_mcp_cursor": 108
 }
