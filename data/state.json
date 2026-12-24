@@ -60,6 +60,41 @@
    "price": 25878,
    "at": "2026-12-23T21:18:39+08:00",
    "tier": "soft"
+  },
+  "TPE-BKK|2027-06-01": {
+   "price": 5916,
+   "at": "2026-12-24T09:22:38+08:00",
+   "tier": "soft"
+  },
+  "TPE-BKK|2027-06-24": {
+   "price": 5934,
+   "at": "2026-12-24T09:22:38+08:00",
+   "tier": "soft"
+  },
+  "TPE-BKK|2027-06-12": {
+   "price": 5939,
+   "at": "2026-12-24T09:22:38+08:00",
+   "tier": "soft"
+  },
+  "TPE-OSA|2026-12-29": {
+   "price": 7137,
+   "at": "2026-12-24T09:22:38+08:00",
+   "tier": "soft"
+  },
+  "TPE-OSA|2027-06-07": {
+   "price": 7243,
+   "at": "2026-12-24T09:22:38+08:00",
+   "tier": "soft"
+  },
+  "TPE-AKL|2027-05-13": {
+   "price": 25878,
+   "at": "2026-12-24T09:22:38+08:00",
+   "tier": "soft"
+  },
+  "TPE-AKL|2027-05-19": {
+   "price": 25878,
+   "at": "2026-12-24T09:22:38+08:00",
+   "tier": "soft"
   }
  },
  "alerts": [
@@ -206,20 +241,104 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-12%20through%202027-05-19",
    "aviasales": "https://www.aviasales.com/search/TPE1205AKL19051?marker=826825"
+  },
+  {
+   "at": "2026-12-24T09:22:38+08:00",
+   "point": "TPE-BKK",
+   "name": "曼谷",
+   "depart": "2027-06-01",
+   "return": "2027-06-08",
+   "price": 5916,
+   "airlines": "泰國亞航（FD）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20BKK%20on%202027-06-01%20through%202027-06-08",
+   "aviasales": "https://www.aviasales.com/search/TPE0106BKK08061?marker=826825"
+  },
+  {
+   "at": "2026-12-24T09:22:38+08:00",
+   "point": "TPE-BKK",
+   "name": "曼谷",
+   "depart": "2027-06-24",
+   "return": "2027-07-01",
+   "price": 5934,
+   "airlines": "泰國亞航（FD）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20BKK%20on%202027-06-24%20through%202027-07-01",
+   "aviasales": "https://www.aviasales.com/search/TPE2406BKK01071?marker=826825"
+  },
+  {
+   "at": "2026-12-24T09:22:38+08:00",
+   "point": "TPE-BKK",
+   "name": "曼谷",
+   "depart": "2027-06-12",
+   "return": "2027-06-19",
+   "price": 5939,
+   "airlines": "泰國亞航（FD）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20BKK%20on%202027-06-12%20through%202027-06-19",
+   "aviasales": "https://www.aviasales.com/search/TPE1206BKK19061?marker=826825"
+  },
+  {
+   "at": "2026-12-24T09:22:38+08:00",
+   "point": "TPE-OSA",
+   "name": "大阪",
+   "depart": "2026-12-29",
+   "return": "2027-01-05",
+   "price": 7137,
+   "airlines": "泰國越捷航空 / 馬來西亞亞洲航空公司",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202026-12-29%20through%202027-01-05",
+   "aviasales": "https://www.aviasales.com/search/TPE2912OSA05011?marker=826825"
+  },
+  {
+   "at": "2026-12-24T09:22:38+08:00",
+   "point": "TPE-OSA",
+   "name": "大阪",
+   "depart": "2027-06-07",
+   "return": "2027-06-14",
+   "price": 7243,
+   "airlines": "台灣虎航（IT）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202027-06-07%20through%202027-06-14",
+   "aviasales": "https://www.aviasales.com/search/TPE0706OSA14061?t=MM18123813001812394800000165TPEKIX18129594001812966900000185KIXTPE_f2bfc84df629f75911b096112d889489_18106&search_date=23122026&expected_price_uuid=01a2a083-0257-8040-a2f4-4f48674c1354&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=POhpMtjVcFRYsceyglZNDg&expected_price_source=share&expected_price_currency=twd&expected_price=7243&marker=826825"
+  },
+  {
+   "at": "2026-12-24T09:22:38+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-05-13",
+   "return": "2027-05-26",
+   "price": 25878,
+   "airlines": "東方航空（MU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-13%20through%202027-05-26",
+   "aviasales": "https://www.aviasales.com/search/TPE1305AKL26051?marker=826825"
+  },
+  {
+   "at": "2026-12-24T09:22:38+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-05-19",
+   "return": "2027-05-26",
+   "price": 25878,
+   "airlines": "東方航空（MU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-19%20through%202027-05-26",
+   "aviasales": "https://www.aviasales.com/search/TPE1905AKL26051?marker=826825"
   }
  ],
  "last_run": {
-  "at": "2026-12-23T21:18:39+08:00",
+  "at": "2026-12-24T09:22:38+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 5
+  "alerts": 7
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 72,
- "kiwi_mcp_cursor": 72
+ "trip_mcp_cursor": 90,
+ "kiwi_mcp_cursor": 90
 }
