@@ -22,35 +22,19 @@
    "soft_threshold": 7524,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-22T22:52:15+08:00",
+    "checked_at": "2026-12-24T21:17:44+08:00",
     "point": "TPE-TYO",
-    "depart": "2026-12-29",
-    "return": "2027-01-05",
-    "price": 7790,
-    "airlines": "酷航（TR）",
-    "stops": 0,
-    "airports": "TPE-NRT",
+    "depart": "2027-01-13",
+    "return": "2027-01-20",
+    "price": 7917,
+    "airlines": "",
+    "stops": 1,
+    "airports": "TPE-TYO",
     "link": "",
-    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20TYO%20on%202026-12-29%20through%202027-01-05",
-    "aviasales": "https://www.aviasales.com/search/TPE2912TYO05011?marker=826825"
+    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20TYO%20on%202027-01-13%20through%202027-01-20",
+    "aviasales": "https://www.aviasales.com/search/TPE1301TYO20011?marker=826825"
    },
    "calendar": [
-    {
-     "depart": "2026-12-29",
-     "return": "2027-01-05",
-     "price": 7790,
-     "airlines": "酷航（TR）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
-     "depart": "2026-12-30",
-     "return": "2027-01-05",
-     "price": 8218,
-     "airlines": "酷航（TR）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
     {
      "depart": "2027-01-01",
      "return": "2027-01-04",
@@ -625,27 +609,19 @@
    "soft_threshold": 7544,
    "ready": true,
    "best": {
-    "checked_at": "2026-12-22T22:52:15+08:00",
+    "checked_at": "2026-12-24T21:17:44+08:00",
     "point": "TPE-OSA",
-    "depart": "2026-12-29",
-    "return": "2027-01-05",
-    "price": 7137,
-    "airlines": "泰國越捷航空 / 馬來西亞亞洲航空公司",
+    "depart": "2027-06-07",
+    "return": "2027-06-14",
+    "price": 7188,
+    "airlines": "",
     "stops": 0,
-    "airports": "TPE-KIX",
+    "airports": "TPE-OSA",
     "link": "",
-    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202026-12-29%20through%202027-01-05",
-    "aviasales": "https://www.aviasales.com/search/TPE2912OSA05011?marker=826825"
+    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202027-06-07%20through%202027-06-14",
+    "aviasales": "https://www.aviasales.com/search/TPE0706OSA14061?marker=826825"
    },
    "calendar": [
-    {
-     "depart": "2026-12-29",
-     "return": "2027-01-05",
-     "price": 7137,
-     "airlines": "泰國越捷航空 / 馬來西亞亞洲航空公司",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
     {
      "depart": "2027-01-08",
      "return": "2027-01-11",
@@ -1338,22 +1314,6 @@
    },
    "calendar": [
     {
-     "depart": "2026-12-29",
-     "return": "2027-01-05",
-     "price": 9028,
-     "airlines": "樂桃航空（MM）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
-     "depart": "2026-12-30",
-     "return": "2027-01-06",
-     "price": 10574,
-     "airlines": "台灣虎航（IT）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
      "depart": "2026-12-31",
      "return": "2027-01-06",
      "price": 11441,
@@ -1916,14 +1876,6 @@
     "aviasales": "https://www.aviasales.com/search/TPE1001OKA15011?marker=826825"
    },
    "calendar": [
-    {
-     "depart": "2026-12-29",
-     "return": "2027-01-05",
-     "price": 5043,
-     "airlines": "泰越捷（VZ）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
     {
      "depart": "2027-01-05",
      "return": "2027-01-09",
@@ -3618,22 +3570,6 @@
    },
    "calendar": [
     {
-     "depart": "2026-12-29",
-     "return": "2027-01-11",
-     "price": 20788,
-     "airlines": "廈門航空（MF）",
-     "stops": 1,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
-     "depart": "2026-12-30",
-     "return": "2027-01-13",
-     "price": 22567,
-     "airlines": "香港航空（HX）",
-     "stops": 1,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
      "depart": "2026-12-31",
      "return": "2027-01-13",
      "price": 20565,
@@ -4269,22 +4205,6 @@
    },
    "calendar": [
     {
-     "depart": "2026-12-29",
-     "return": "2027-01-12",
-     "price": 41465,
-     "airlines": "中華航空（CI）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
-     "depart": "2026-12-30",
-     "return": "2027-01-13",
-     "price": 40013,
-     "airlines": "中華航空（CI）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
      "depart": "2026-12-31",
      "return": "2027-01-13",
      "price": 35005,
@@ -4855,22 +4775,6 @@
     "aviasales": "https://www.aviasales.com/search/TPE2105AKL28051?marker=826825"
    },
    "calendar": [
-    {
-     "depart": "2026-12-29",
-     "return": "2027-01-08",
-     "price": 31029,
-     "airlines": "紐西蘭航空（NZ）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
-     "depart": "2026-12-30",
-     "return": "2027-01-07",
-     "price": 31113,
-     "airlines": "東方航空（MU）",
-     "stops": 1,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
     {
      "depart": "2026-12-31",
      "return": "2027-01-07",
@@ -5487,22 +5391,6 @@
    },
    "calendar": [
     {
-     "depart": "2026-12-29",
-     "return": "2027-01-09",
-     "price": 36867,
-     "airlines": "中華航空（CI）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
-     "depart": "2026-12-30",
-     "return": "2027-01-08",
-     "price": 42536,
-     "airlines": "中華航空（CI）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
      "depart": "2026-12-31",
      "return": "2027-01-14",
      "price": 57943,
@@ -6018,22 +5906,6 @@
    },
    "calendar": [
     {
-     "depart": "2026-12-29",
-     "return": "2027-01-10",
-     "price": 36694,
-     "airlines": "長榮航空（BR）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
-     "depart": "2026-12-30",
-     "return": "2027-01-11",
-     "price": 36185,
-     "airlines": "長榮航空（BR）",
-     "stops": 0,
-     "checked_at": "2026-12-22T22:52:15+08:00"
-    },
-    {
      "depart": "2026-12-31",
      "return": "2027-01-10",
      "price": 36200,
@@ -6546,18 +6418,6 @@
   },
   {
    "at": "2026-12-24T21:17:44+08:00",
-   "point": "TPE-OSA",
-   "name": "大阪",
-   "depart": "2026-12-29",
-   "return": "2027-01-05",
-   "price": 7137,
-   "airlines": "泰國越捷航空 / 馬來西亞亞洲航空公司",
-   "tier": "strong",
-   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202026-12-29%20through%202027-01-05",
-   "aviasales": "https://www.aviasales.com/search/TPE2912OSA05011?marker=826825"
-  },
-  {
-   "at": "2026-12-24T21:17:44+08:00",
    "point": "TPE-OKA",
    "name": "沖繩",
    "depart": "2027-01-05",
@@ -6615,18 +6475,6 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202027-06-07%20through%202027-06-14",
    "aviasales": "https://www.aviasales.com/search/TPE0706OSA14061?t=MM18123813001812394800000165TPEKIX18129594001812966900000185KIXTPE_f2bfc84df629f75911b096112d889489_18106&search_date=23122026&expected_price_uuid=01a2a083-0257-8040-a2f4-4f48674c1354&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=POhpMtjVcFRYsceyglZNDg&expected_price_source=share&expected_price_currency=twd&expected_price=7243&marker=826825"
-  },
-  {
-   "at": "2026-12-24T09:22:38+08:00",
-   "point": "TPE-OSA",
-   "name": "大阪",
-   "depart": "2026-12-29",
-   "return": "2027-01-05",
-   "price": 7137,
-   "airlines": "泰國越捷航空 / 馬來西亞亞洲航空公司",
-   "tier": "soft",
-   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202026-12-29%20through%202027-01-05",
-   "aviasales": "https://www.aviasales.com/search/TPE2912OSA05011?marker=826825"
   },
   {
    "at": "2026-12-24T09:22:38+08:00",

@@ -629,22 +629,31 @@ def fmt(n: float) -> str:
 
 # ---------------------------------------------------------------- 網頁資料
 
+def fresh_cutoff(cfg: dict, now: dt.datetime) -> tuple[str, str]:
+    """回傳目前有效票價的 (最早出發日, 最舊查價時間)，用來濾掉快出發或過期的舊價格。"""
+    min_days = int((cfg.get("dates") or {}).get("min_days_ahead", 7))
+    min_depart = (now.date() + dt.timedelta(days=min_days)).isoformat()
+    max_age = (cfg.get("alert") or {}).get("max_price_age_days", 3)
+    fresh_since = (now - dt.timedelta(days=float(max_age))).isoformat() if max_age else ""
+    return min_depart, fresh_since
+
+
 def build_summary(cfg, points, history, state, now) -> dict:
     acfg = cfg["alert"]
     cur = cfg.get("currency", "TWD")
     k, k_soft = sd_multipliers(acfg)
     since = (now - dt.timedelta(days=acfg.get("history_days", 365))).isoformat()
-    today = now.date().isoformat()
+    min_depart, fresh_since = fresh_cutoff(cfg, now)
     out = []
     for p in points:
         rows = [r for r in history if r["point"] == p["id"]]
         st = point_stats(history, p["id"], since)
         th = threshold(st, k)
         th_soft = threshold(st, k_soft) if k_soft is not None else None
-        # 每個出發日最新的一次價格（價格日曆）
+        # 每個出發日最新的一次有效價格（濾掉 7 天內出發與過久未更新的舊價，仍保留全部歷史算統計）
         latest = {}
         for r in rows:
-            if r["depart"] >= today:
+            if r["depart"] >= min_depart and (not fresh_since or r["checked_at"] >= fresh_since):
                 latest[r["depart"]] = r
         calendar = sorted(latest.values(), key=lambda r: r["depart"])
         # 每天查到的最低價（長期趨勢）
@@ -675,6 +684,10 @@ def build_summary(cfg, points, history, state, now) -> dict:
             "daily": [{"date": d, "min": v} for d, v in sorted(daily.items())],
             "google": (state.get("google") or {}).get(p["id"]),
         })
+    active_alerts = [
+        a for a in state.get("alerts", [])
+        if (a.get("depart") or "") >= min_depart and (not fresh_since or (a.get("at") or "") >= fresh_since)
+    ]
     return {
         "generated_at": now.isoformat(timespec="minutes"),
         "currency": cfg.get("currency", "TWD"),
@@ -682,7 +695,7 @@ def build_summary(cfg, points, history, state, now) -> dict:
         "sd_soft_multiplier": k_soft,
         "min_samples": acfg.get("min_samples", 30),
         "points": out,
-        "alerts": state.get("alerts", [])[-30:][::-1],
+        "alerts": active_alerts[-30:][::-1],
         "ntfy": NTFY if NTFY["topic"] else None,
     }
 
@@ -1136,13 +1149,15 @@ def run(fake: bool = False) -> int:
     history = kept_history
 
     stats_after = {p["id"]: point_stats(history, p["id"], since) for p in points}
-    # 候選名單：這次新查到的票價 + 各航線尚未出發的最新價格（確保剛滿門檻或剛降價就立刻通知）
+    # 候選名單：這次新查到的票價 + 各航線仍在有效期內的最新價格（與網頁顯示完全同步，不對過期舊價發通知）
+    _, fresh_since = fresh_cutoff(cfg, now)
     candidates: dict[tuple[str, str], dict] = {}
     for r in history:
-        if r["depart"] >= today and r["point"] in pts_by_id:
+        if r["depart"] >= min_depart and (not fresh_since or r["checked_at"] >= fresh_since) and r["point"] in pts_by_id:
             candidates[(r["point"], r["depart"])] = r
     for r in new_rows:
-        candidates[(r["point"], r["depart"])] = r
+        if r["depart"] >= min_depart:
+            candidates[(r["point"], r["depart"])] = r
 
     alerts = []
     min_samples = acfg.get("min_samples", 30)
