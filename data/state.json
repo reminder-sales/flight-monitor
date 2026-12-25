@@ -97,9 +97,9 @@
    "tier": "soft"
   },
   "TPE-OSA|2027-04-12": {
-   "price": 7353,
-   "at": "2026-12-24T21:17:44+08:00",
-   "tier": "soft"
+   "price": 7329,
+   "at": "2026-12-25T09:24:43+08:00",
+   "tier": "strong"
   },
   "TPE-KUL|2027-05-07": {
    "price": 7626,
@@ -115,6 +115,26 @@
    "price": 14128,
    "at": "2026-12-24T21:17:44+08:00",
    "tier": "strong"
+  },
+  "TPE-OSA|2027-05-10": {
+   "price": 7329,
+   "at": "2026-12-25T09:24:43+08:00",
+   "tier": "strong"
+  },
+  "TPE-LON|2027-01-20": {
+   "price": 21844,
+   "at": "2026-12-25T09:24:43+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-03-05": {
+   "price": 22245,
+   "at": "2026-12-25T09:24:43+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-03-01": {
+   "price": 22308,
+   "at": "2026-12-25T09:24:43+08:00",
+   "tier": "soft"
   }
  },
  "alerts": [
@@ -441,20 +461,80 @@
    "tier": "strong",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20MEL%20on%202027-02-17%20through%202027-02-23",
    "aviasales": "https://www.aviasales.com/search/TPE1702MEL23021?marker=826825"
+  },
+  {
+   "at": "2026-12-25T09:24:43+08:00",
+   "point": "TPE-OSA",
+   "name": "大阪",
+   "depart": "2027-04-12",
+   "return": "2027-04-19",
+   "price": 7329,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202027-04-12%20through%202027-04-19",
+   "aviasales": "https://www.aviasales.com/search/TPE1204OSA19041?marker=826825"
+  },
+  {
+   "at": "2026-12-25T09:24:43+08:00",
+   "point": "TPE-OSA",
+   "name": "大阪",
+   "depart": "2027-05-10",
+   "return": "2027-05-17",
+   "price": 7329,
+   "airlines": "",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20OSA%20on%202027-05-10%20through%202027-05-17",
+   "aviasales": "https://www.aviasales.com/search/TPE1005OSA17051?marker=826825"
+  },
+  {
+   "at": "2026-12-25T09:24:43+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-01-20",
+   "return": "2027-01-27",
+   "price": 21844,
+   "airlines": "",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-01-20%20through%202027-01-27",
+   "aviasales": "https://www.aviasales.com/search/TPE2001LON27011?marker=826825"
+  },
+  {
+   "at": "2026-12-25T09:24:43+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-03-05",
+   "return": "2027-03-15",
+   "price": 22245,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-03-05%20through%202027-03-15",
+   "aviasales": "https://www.aviasales.com/search/TPE0503LON15031?marker=826825"
+  },
+  {
+   "at": "2026-12-25T09:24:43+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-03-01",
+   "return": "2027-03-15",
+   "price": 22308,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-03-01%20through%202027-03-15",
+   "aviasales": "https://www.aviasales.com/search/TPE0103LON15031?marker=826825"
   }
  ],
  "last_run": {
-  "at": "2026-12-24T21:17:44+08:00",
+  "at": "2026-12-25T09:24:43+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 8
+  "alerts": 5
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 108,
- "kiwi_mcp_cursor": 108
+ "trip_mcp_cursor": 126,
+ "kiwi_mcp_cursor": 126
 }
