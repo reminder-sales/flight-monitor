@@ -135,6 +135,21 @@
    "price": 22308,
    "at": "2026-12-25T09:24:43+08:00",
    "tier": "soft"
+  },
+  "TPE-LON|2027-02-19": {
+   "price": 22316,
+   "at": "2026-12-25T21:09:24+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-03-04": {
+   "price": 22360,
+   "at": "2026-12-25T21:09:24+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-03-06": {
+   "price": 22417,
+   "at": "2026-12-25T21:09:24+08:00",
+   "tier": "soft"
   }
  },
  "alerts": [
@@ -521,20 +536,56 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-03-01%20through%202027-03-15",
    "aviasales": "https://www.aviasales.com/search/TPE0103LON15031?marker=826825"
+  },
+  {
+   "at": "2026-12-25T21:09:24+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-02-19",
+   "return": "2027-03-04",
+   "price": 22316,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-02-19%20through%202027-03-04",
+   "aviasales": "https://www.aviasales.com/search/TPE1902LON04031?marker=826825"
+  },
+  {
+   "at": "2026-12-25T21:09:24+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-03-04",
+   "return": "2027-03-15",
+   "price": 22360,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-03-04%20through%202027-03-15",
+   "aviasales": "https://www.aviasales.com/search/TPE0403LON15031?marker=826825"
+  },
+  {
+   "at": "2026-12-25T21:09:24+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-03-06",
+   "return": "2027-03-15",
+   "price": 22417,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-03-06%20through%202027-03-15",
+   "aviasales": "https://www.aviasales.com/search/TPE0603LON15031?marker=826825"
   }
  ],
  "last_run": {
-  "at": "2026-12-25T09:24:43+08:00",
+  "at": "2026-12-25T21:09:24+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 5
+  "alerts": 3
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 126,
- "kiwi_mcp_cursor": 126
+ "trip_mcp_cursor": 1,
+ "kiwi_mcp_cursor": 1
 }
