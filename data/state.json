@@ -150,6 +150,31 @@
    "price": 22417,
    "at": "2026-12-25T21:09:24+08:00",
    "tier": "soft"
+  },
+  "TPE-NGO|2027-01-13": {
+   "price": 8588,
+   "at": "2026-12-26T09:19:52+08:00",
+   "tier": "soft"
+  },
+  "TPE-NGO|2027-01-12": {
+   "price": 8723,
+   "at": "2026-12-26T09:19:52+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-02-26": {
+   "price": 22524,
+   "at": "2026-12-26T09:19:52+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-02-17": {
+   "price": 22707,
+   "at": "2026-12-26T09:19:52+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-02-18": {
+   "price": 22741,
+   "at": "2026-12-26T09:19:52+08:00",
+   "tier": "soft"
   }
  },
  "alerts": [
@@ -572,20 +597,80 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-03-06%20through%202027-03-15",
    "aviasales": "https://www.aviasales.com/search/TPE0603LON15031?marker=826825"
+  },
+  {
+   "at": "2026-12-26T09:19:52+08:00",
+   "point": "TPE-NGO",
+   "name": "名古屋",
+   "depart": "2027-01-13",
+   "return": "2027-01-17",
+   "price": 8588,
+   "airlines": "泰越捷（VZ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20NGO%20on%202027-01-13%20through%202027-01-17",
+   "aviasales": "https://www.aviasales.com/search/TPE1301NGO17011?marker=826825"
+  },
+  {
+   "at": "2026-12-26T09:19:52+08:00",
+   "point": "TPE-NGO",
+   "name": "名古屋",
+   "depart": "2027-01-12",
+   "return": "2027-01-17",
+   "price": 8723,
+   "airlines": "泰越捷（VZ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20NGO%20on%202027-01-12%20through%202027-01-17",
+   "aviasales": "https://www.aviasales.com/search/TPE1201NGO17011?marker=826825"
+  },
+  {
+   "at": "2026-12-26T09:19:52+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-02-26",
+   "return": "2027-03-08",
+   "price": 22524,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-02-26%20through%202027-03-08",
+   "aviasales": "https://www.aviasales.com/search/TPE2602LON08031?marker=826825"
+  },
+  {
+   "at": "2026-12-26T09:19:52+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-02-17",
+   "return": "2027-03-01",
+   "price": 22707,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-02-17%20through%202027-03-01",
+   "aviasales": "https://www.aviasales.com/search/TPE1702LON01031?marker=826825"
+  },
+  {
+   "at": "2026-12-26T09:19:52+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-02-18",
+   "return": "2027-03-04",
+   "price": 22741,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-02-18%20through%202027-03-04",
+   "aviasales": "https://www.aviasales.com/search/TPE1802LON04031?marker=826825"
   }
  ],
  "last_run": {
-  "at": "2026-12-25T21:09:24+08:00",
+  "at": "2026-12-26T09:19:52+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 3
+  "alerts": 5
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 1,
- "kiwi_mcp_cursor": 1
+ "trip_mcp_cursor": 19,
+ "kiwi_mcp_cursor": 19
 }
