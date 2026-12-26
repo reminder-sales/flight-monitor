@@ -660,17 +660,17 @@
   }
  ],
  "last_run": {
-  "at": "2026-12-26T09:19:52+08:00",
+  "at": "2026-12-26T21:04:06+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 5
+  "alerts": 0
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 19,
- "kiwi_mcp_cursor": 19
+ "trip_mcp_cursor": 37,
+ "kiwi_mcp_cursor": 37
 }
