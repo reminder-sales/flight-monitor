@@ -180,6 +180,36 @@
    "price": 5952,
    "at": "2026-12-27T13:53:47+08:00",
    "tier": "soft"
+  },
+  "TPE-LON|2027-02-27": {
+   "price": 22350,
+   "at": "2026-12-28T02:07:01+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-02-22": {
+   "price": 22363,
+   "at": "2026-12-28T02:07:01+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-03-02": {
+   "price": 22490,
+   "at": "2026-12-28T02:07:01+08:00",
+   "tier": "soft"
+  },
+  "TPE-AKL|2027-05-22": {
+   "price": 25445,
+   "at": "2026-12-28T02:07:01+08:00",
+   "tier": "soft"
+  },
+  "TPE-AKL|2027-05-23": {
+   "price": 25445,
+   "at": "2026-12-28T02:07:01+08:00",
+   "tier": "soft"
+  },
+  "TPE-AKL|2027-05-26": {
+   "price": 25708,
+   "at": "2026-12-28T02:07:01+08:00",
+   "tier": "soft"
   }
  },
  "alerts": [
@@ -674,20 +704,92 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20BKK%20on%202027-09-02%20through%202027-09-08",
    "aviasales": "https://www.aviasales.com/search/TPE0209BKK08091?marker=826825"
+  },
+  {
+   "at": "2026-12-28T02:07:01+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-02-27",
+   "return": "2027-03-11",
+   "price": 22350,
+   "airlines": "Vietravel Airlines（VU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-02-27%20through%202027-03-11",
+   "aviasales": "https://www.aviasales.com/search/TPE2702LON11031?marker=826825"
+  },
+  {
+   "at": "2026-12-28T02:07:01+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-02-22",
+   "return": "2027-03-04",
+   "price": 22363,
+   "airlines": "Vietravel Airlines（VU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-02-22%20through%202027-03-04",
+   "aviasales": "https://www.aviasales.com/search/TPE2202LON04031?marker=826825"
+  },
+  {
+   "at": "2026-12-28T02:07:01+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-03-02",
+   "return": "2027-03-11",
+   "price": 22490,
+   "airlines": "越捷航空（VJ）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-03-02%20through%202027-03-11",
+   "aviasales": "https://www.aviasales.com/search/TPE0203LON11031?marker=826825"
+  },
+  {
+   "at": "2026-12-28T02:07:01+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-05-22",
+   "return": "2027-05-29",
+   "price": 25445,
+   "airlines": "東方航空（MU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-22%20through%202027-05-29",
+   "aviasales": "https://www.aviasales.com/search/TPE2205AKL29051?marker=826825"
+  },
+  {
+   "at": "2026-12-28T02:07:01+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-05-23",
+   "return": "2027-05-30",
+   "price": 25445,
+   "airlines": "東方航空（MU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-23%20through%202027-05-30",
+   "aviasales": "https://www.aviasales.com/search/TPE2305AKL30051?marker=826825"
+  },
+  {
+   "at": "2026-12-28T02:07:01+08:00",
+   "point": "TPE-AKL",
+   "name": "奧克蘭",
+   "depart": "2027-05-26",
+   "return": "2027-06-02",
+   "price": 25708,
+   "airlines": "東方航空（MU）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-05-26%20through%202027-06-02",
+   "aviasales": "https://www.aviasales.com/search/TPE2605AKL02061?marker=826825"
   }
  ],
  "last_run": {
-  "at": "2026-12-27T13:53:47+08:00",
+  "at": "2026-12-28T02:07:01+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 1
+  "alerts": 6
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 55,
- "kiwi_mcp_cursor": 55
+ "trip_mcp_cursor": 73,
+ "kiwi_mcp_cursor": 73
 }
