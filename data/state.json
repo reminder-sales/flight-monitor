@@ -76,11 +76,6 @@
    "at": "2026-12-24T09:22:38+08:00",
    "tier": "soft"
   },
-  "TPE-OSA|2026-12-29": {
-   "price": 7137,
-   "at": "2026-12-24T21:17:44+08:00",
-   "tier": "strong"
-  },
   "TPE-OSA|2027-06-07": {
    "price": 7188,
    "at": "2026-12-24T21:17:44+08:00",
@@ -259,6 +254,11 @@
   "TPE-AKL|2027-06-02": {
    "price": 25874,
    "at": "2026-12-29T15:16:35+08:00",
+   "tier": "soft"
+  },
+  "TPE-LON|2027-01-24": {
+   "price": 21999,
+   "at": "2026-12-30T04:03:15+08:00",
    "tier": "soft"
   }
  },
@@ -958,20 +958,32 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20AKL%20on%202027-06-02%20through%202027-06-09",
    "aviasales": "https://www.aviasales.com/search/TPE0206AKL09061?marker=826825"
+  },
+  {
+   "at": "2026-12-30T04:03:15+08:00",
+   "point": "TPE-LON",
+   "name": "倫敦",
+   "depart": "2027-01-24",
+   "return": "2027-02-07",
+   "price": 21999,
+   "airlines": "",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-01-24%20through%202027-02-07",
+   "aviasales": "https://www.aviasales.com/search/TPE2401LON07021?marker=826825"
   }
  ],
  "last_run": {
-  "at": "2026-12-29T15:16:35+08:00",
+  "at": "2026-12-30T04:03:15+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 2
+  "alerts": 1
  },
  "serpapi": {
   "month": "2026-12",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 127,
- "kiwi_mcp_cursor": 127
+ "trip_mcp_cursor": 2,
+ "kiwi_mcp_cursor": 2
 }
