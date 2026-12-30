@@ -12,8 +12,8 @@
    "tier": "strong"
   },
   "TPE-BKK|2027-09-13": {
-   "price": 5983,
-   "at": "2026-12-23T09:42:11+08:00",
+   "price": 5488,
+   "at": "2026-12-30T14:39:42+08:00",
    "tier": "strong"
   },
   "TPE-PAR|2027-02-28": {
@@ -970,10 +970,22 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20LON%20on%202027-01-24%20through%202027-02-07",
    "aviasales": "https://www.aviasales.com/search/TPE2401LON07021?marker=826825"
+  },
+  {
+   "at": "2026-12-30T14:39:42+08:00",
+   "point": "TPE-BKK",
+   "name": "曼谷",
+   "depart": "2027-09-13",
+   "return": "2027-09-18",
+   "price": 5488,
+   "airlines": "泰國亞航（FD）",
+   "tier": "strong",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20BKK%20on%202027-09-13%20through%202027-09-18",
+   "aviasales": "https://www.aviasales.com/search/TPE1309BKK18091?t=FD18208602001820870400000230TPEDMK18212523001821270000000235DMKTPE_a0cbcf69b8c03b991c5dd473ac031573_13610&search_date=30122026&expected_price_uuid=01a2c4e3-92fa-8040-6b09-42371eb204d8&static_fare_key=TY%7CP1_JW%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=frQLTGa8qVF12s8TaksWrA&expected_price_source=share&expected_price_currency=twd&expected_price=5488&marker=826825"
   }
  ],
  "last_run": {
-  "at": "2026-12-30T04:03:15+08:00",
+  "at": "2026-12-30T14:39:42+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
@@ -984,6 +996,6 @@
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 2,
- "kiwi_mcp_cursor": 2
+ "trip_mcp_cursor": 20,
+ "kiwi_mcp_cursor": 20
 }
