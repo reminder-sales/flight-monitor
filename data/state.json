@@ -107,9 +107,9 @@
    "tier": "strong"
   },
   "TPE-MEL|2027-02-17": {
-   "price": 14128,
-   "at": "2026-12-24T21:17:44+08:00",
-   "tier": "strong"
+   "price": 14378,
+   "at": "2027-01-01T15:03:46+08:00",
+   "tier": "soft"
   },
   "TPE-OSA|2027-05-10": {
    "price": 7329,
@@ -1023,20 +1023,32 @@
    "tier": "soft",
    "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20TYO%20on%202027-04-27%20through%202027-05-04",
    "aviasales": "https://www.aviasales.com/search/TPE2704TYO04051?marker=826825"
+  },
+  {
+   "at": "2027-01-01T15:03:46+08:00",
+   "point": "TPE-MEL",
+   "name": "墨爾本",
+   "depart": "2027-02-17",
+   "return": "2027-02-23",
+   "price": 14378,
+   "airlines": "深圳航空（ZH）",
+   "tier": "soft",
+   "url": "https://www.google.com/travel/flights?hl=zh-TW&curr=TWD&q=Flights%20from%20TPE%20to%20MEL%20on%202027-02-17%20through%202027-02-23",
+   "aviasales": "https://www.aviasales.com/search/TPE1702MEL23021?t=ZH18028857001802955600000985TPESZXMEL18034209001803486300001270MELSZXTPE_a314735e1e67ff4c92a574e384324a0d_36023&search_date=31122026&expected_price_uuid=01a2ca10-1fa8-8030-a2d3-2f8ad13b4e39&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=VuBzxp64tSnBDv66t9KMIQ&expected_price_source=share&expected_price_currency=twd&expected_price=14378&marker=826825"
   }
  ],
  "last_run": {
-  "at": "2027-01-01T03:55:37+08:00",
+  "at": "2027-01-01T15:03:46+08:00",
   "queried": 143,
   "ok": 143,
   "errors": 0,
-  "alerts": 0
+  "alerts": 1
  },
  "serpapi": {
   "month": "2027-01",
   "used": 0,
   "cursor": 0
  },
- "trip_mcp_cursor": 74,
- "kiwi_mcp_cursor": 74
+ "trip_mcp_cursor": 92,
+ "kiwi_mcp_cursor": 92
 }
